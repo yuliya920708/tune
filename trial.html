@@ -588,7 +588,7 @@ const RW={daily:60,monSec:15,rareDays:3,goldEvery:7,coupon:600,rareP:.15,
  fx:[['⭐','小星星','',0],['💕','愛心飛飛','hold',4],['🌸','櫻花瓣','hold',6],['🌈','彩虹音符','hold',8]],
  bg:[['🏠','寵物小屋','',0],['🌌','粉紅星空房','spirit',2],['🧺','草地野餐墊','spirit',5],['🍭','糖果音樂廳','spirit',8]],
  pal:[['','不帶','',0],['🐹','打拍子小倉鼠','rest',10],['🐱','加油小灰貓','rest',20]]};
-const FX=[['⭐','✨','💗'],['💕','💗','💖'],['🌸','🌸','💮'],['🎵','🎶','🌈']];
+const FX=[['⭐','✨','💗'],['💕','💗','💖'],['🌸','🌸','✨'],['🎵','🎶','🌈']];
 const REST={FL:[3,6],TB:[3,6],CL:[4,5],HN:[4,5],TP:[4,5]};// [每吹幾盤休息一次, 休息幾秒]
 let rw=null,rwRun=0,rwLv=0,rwSaveT=0,sinceRest=0,pendBusy=false;
 const p2=n=>String(n).padStart(2,'0');
@@ -805,6 +805,7 @@ PR.reps=5;PR.brk=6;for(const L of LV['c-CL']){if(L.pm)L.d=`吹 ${L.bt} 拍、休
  $('av').style.cursor='pointer';$('av').title='點我換寵物';$('av').onclick=()=>pickPet(false);
  const tip=document.createElement('p');tip.className='note2';tip.textContent='（點左上角的寵物可以換一隻）';$('lvs').before(tip);
  if(S.av)levels();else pickPet(true)})();
+
 
 
 
