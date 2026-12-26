@@ -244,7 +244,7 @@ let flushing=false;async function flush(){if(flushing)return;flushing=true;let Q
 $('cgo').onclick=async()=>{const c=$('code').value.trim();if(!c)return;$('cmsg').textContent='連線中…';
  try{const r=await api({a:'roster',code:c});if(!r.ok){$('cmsg').textContent='代號不對喔，再確認一下';return}code=c;localStorage.setItem('tm-code',c);cover(r)}catch(e){$('cmsg').textContent='連不上，請檢查網路'}};
 async function loadCover(){try{const r=await api({a:'roster',code});if(!r.ok){localStorage.removeItem('tm-code');code='';show('sCode');return}cover(r)}catch(e){if(players.length)show('sCover');else{$('cmsg').textContent='連不上，請檢查網路';show('sCode')}}}
-function cover(r){grp=r.g;C=CFG[grp];players=r.players;theme();$('ctitle').innerHTML=`${T[grp].title}<small>${C.t}　${T[grp].sub}</small>`;$('cpick').textContent=T[grp].pick;
+function cover(r){grp=r.g;localStorage.setItem('tm-code',code);C=CFG[grp];players=r.players;theme();$('ctitle').innerHTML=`${T[grp].title}<small>${C.t}　${T[grp].sub}</small>`;$('cpick').textContent=T[grp].pick;
  const L=players.slice().sort((a,b)=>(b.xp||0)-(a.xp||0));
  $('roster').innerHTML=L.map((p,i)=>{const xp=p.xp||0,rk=xp>0?['🥇','🥈','🥉'][i]||'':'';return`<button class="card${i==0&&xp>0?' first':''}${p.pin?'':' new'}" data-id="${p.id}">${rk?`<span class="rk">${rk}</span>`:''}<span class="av">${p.av||'❔'}${p.av&&acc(lvOf(xp))?`<sup>${acc(lvOf(xp))}</sup>`:''}</span><b>${esc(p.n)}</b><small>${INS[p.ins]?.n||''}</small><span class="lvl">Lv.${lvOf(xp)}</span><div class="xpb"><i style="width:${(xp%200)/2}%"></i></div></button>`}).join('');
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>pinStart(players.find(p=>p.id==b.dataset.id)));show('sCover');flush()}
