@@ -185,6 +185,8 @@ body.c .arena.bg3{background:linear-gradient(180deg,rgba(255,200,48,.35),transpa
 .rest b{display:block;font-size:24px;margin:10px 0;min-height:64px}.rbar{height:12px;border-radius:8px;background:#fff;border:2px solid #c8e6f7;overflow:hidden}.rbar i{display:block;height:100%;background:#9ad4f5}
 .rest small{display:block;margin-top:10px;color:#a07a9c;font-size:14px}.rest button{margin-top:14px;border:3px solid #5a3a5c;border-radius:16px;background:#fff1b3;padding:10px 20px;font-size:20px;box-shadow:0 4px 0 #c98aa8;color:#5a3a5c}.rest .lnk2{display:block;margin:14px auto 0;border:0;background:none;box-shadow:none;font-size:14px;color:#a07a9c;text-decoration:underline;padding:0}
 
+/* 鋼琴來源標示 */
+.credit{text-align:center;font-size:11px;opacity:.55;margin:14px 0 0;font-weight:400}
 /* ===== 團練長音 */
 #prb{display:none}.prhow{text-align:left;margin:10px auto;display:inline-block}.prhow p{font-size:19px;margin:8px 0}.prhow b{display:inline;font-size:19px;color:#ff6fa8}.prhow .d{display:inline-block;width:18px;height:18px;border-radius:50%;background:#ff93bd;vertical-align:-2px;margin-right:6px}.prhow .d.r{background:#9ad4f5}
 #sPlay.pr #prb{display:block}#sPlay.pr #ref,#sPlay.pr #skip{display:none}
@@ -237,6 +239,7 @@ body.c .pet.yum:after{opacity:.5}
 <p class="note2" id="cpick"></p>
 <div class="roster" id="roster"></div>
 <div class="foot"><button id="reload">🔄 更新排行</button><button id="chcode" hidden>換代號</button></div>
+<p class="credit">鋼琴音色：Salamander Grand Piano（Alexander Holm，CC BY 3.0）</p>
 </section>
 
 <section id="sPin" hidden>
@@ -427,7 +430,7 @@ async function loadNote(){const it=list[idx];passed=true;
  $('mname').textContent=(it.boss?'👑 ':'')+it.mn;$('hp').style.width='100%';$('hp').parentNode.classList.remove('heal');
  $('nm').innerHTML=`${it.boss?`<em>${T[grp].bossLabel}</em>`:''}${lab(it.n)}<small>${nameOf(it.n)}</small>`;
  $('fg').innerHTML=fing(it.n)+(it.bars?`<p class="bars">曲子第 ${it.bars.join('、')}… 小節</p>`:'');
- $('skip').style.display='none';tgt=midiOf(it.n)+INS[me.ins].tr;held=0;sound=0;rwRun=0;streak=0;bestS=0;offT=0;healSaid=false;hist=[];quiet=9;goal=it.boss?C.boss:C.hold;tFirst=null;upd(null,0);
+ $('skip').style.display='none';tgt=midiOf(it.n)+INS[me.ins].tr;held=0;sound=0;rwRun=0;pLoad(tgt);streak=0;bestS=0;offT=0;healSaid=false;hist=[];quiet=9;goal=it.boss?C.boss:C.hold;tFirst=null;upd(null,0);
  if(it.boss){await pop(T[grp].bossIn(C.boss),1800,'warn');if($('sPlay').hidden)return}
  t0=performance.now();passed=false}
 function upd(c,oct){const k=me.ins,t=T[grp];let st=t.idle,hint='',col='#a9c4ff',on=false;
@@ -514,9 +517,21 @@ function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=last?
  if(on){held+=dt;streak+=dt;bestS=Math.max(bestS,streak);offT=0;healSaid=false;$('hp').parentNode.classList.remove('heal');dmgT+=dt;if(dmgT>.18){dmgT=0;dmg()}}
  else{heal(dt);if(Math.abs(med)>YEL&&Math.random()<dt*.8){say(T[grp].taunt(med>0));if(grp=='c'){const pt=$('pet');pt.className='pet dizzy';setTimeout(()=>pt.classList.remove('dizzy'),520)}}}
  if(held>=goal)pass()}
-$('ref').onclick=()=>{if(!ac||passed)return;ac.resume();const f=A4*2**((tgt-69)/12),t=ac.currentTime,o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();
- o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=Math.max(500,f*5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.08);g.gain.setValueAtTime(.35,t+1.8);g.gain.linearRampToValueAtTime(0,t+2);
- o.connect(lp).connect(g).connect(ac.destination);o.start(t);o.stop(t+2.05);refUntil=performance.now()+2400};
+// ===== 鋼琴音（Salamander Grand Piano，Alexander Holm，CC BY 3.0）：每 3 個半音一個錄音（A1～C6），中間的音調快調慢；原錄音 A=440，這裡調成 A=442
+const PBUF={};
+// 每個錄音實際偏高幾 cents（12/26 逐一量過，真鋼琴本來就不完全準），播放時扣掉
+const PCENT={33:5.2,36:5.1,39:6.3,42:2.3,45:4.5,48:-2.1,51:2.8,54:.3,57:4.7,60:4.1,63:6.1,66:.1,69:5.8,72:7.2,75:12.9,78:5.7,81:7.9,84:7.8};
+const pSample=m=>Math.max(33,Math.min(84,33+3*Math.round((m-33)/3)));
+const pName=s=>['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'][s%12]+(Math.floor(s/12)-1);
+function pLoad(m){if(!ac)return Promise.resolve(null);const s=pSample(Math.round(m));
+ if(!PBUF[s])PBUF[s]=fetch('piano/'+pName(s)+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete PBUF[s];return null});return PBUF[s]}
+function synthTone(m,dur){const f=A4*2**((m-69)/12),t=ac.currentTime,o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();
+ o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=Math.max(500,f*5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.08);g.gain.setValueAtTime(.3,t+dur-.2);g.gain.linearRampToValueAtTime(0,t+dur);
+ o.connect(lp).connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05)}
+async function piano(m,dur){if(!ac)return;const s=pSample(Math.round(m)),buf=await pLoad(m);if(!buf){synthTone(m,dur);return}// 載不到就用原本的電子音
+ const t=ac.currentTime,src=ac.createBufferSource(),g=ac.createGain();src.buffer=buf;src.playbackRate.value=2**((m-s)/12-(PCENT[s]||0)/1200)*A4/440;
+ g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+dur-.3);g.gain.linearRampToValueAtTime(0,t+dur);src.connect(g).connect(ac.destination);src.start(t);src.stop(t+dur+.05)}
+$('ref').onclick=()=>{if(!ac||passed)return;ac.resume();piano(tgt,2);refUntil=performance.now()+2400};
 addEventListener('pagehide',()=>{if(grp=='c'&&rw)rwSave();if(!$('sPlay').hidden&&me&&(res.length||secBlow>3)){me.xp=(me.xp||0)+earned;earned=0;record('關掉網頁')}});
 // ===== 努力獎勵（C團）：只要有吹、有累積就拿得到，存在這台裝置（localStorage）
 const RW={daily:60,monSec:15,rareDays:3,goldEvery:7,coupon:600,rareP:.15,
@@ -645,9 +660,7 @@ const prac=ns=>({k:'prac',pm:1,ic:'🎼',t:'每日　團練長音',d:`跟著拍�
 ['FL','CL','TP','HN','TB'].forEach(k=>{const L=LV['c-'+k];if(L&&L[0])L.unshift(prac(L[0].notes.slice(0,5).map(x=>x[0])))});
 function prTone(f,d,v){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}
-function prRef(){if(!ac)return;const f=A4*2**((tgt-69)/12),t=ac.currentTime,o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();
- o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=Math.max(500,f*5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.08);g.gain.setValueAtTime(.3,t+1.6);g.gain.linearRampToValueAtTime(0,t+1.8);
- o.connect(lp).connect(g).connect(ac.destination);o.start(t);o.stop(t+1.85)}
+function prRef(){if(ac)piano(tgt,1.8)}
 function startPractice(L){lvl=L;mode=MODES[0];GREEN=C.g[0];$('zg').style.left=$('zg').style.right=(50-GREEN)+'%';
  const off=Math.floor(Math.random()*TREATS.length);list=L.notes.map((x,i)=>{const m=TREATS[(i+off)%TREATS.length];return{n:x[0],e:m[0],mn:m[1],boss:false}});
  idx=0;res=[];combo=0;earned=0;secPlay=0;secBlow=0;rwLv=0;rwRun=0;if(rw)rwPrep();$('sPlay').classList.add('pr');show('sPlay');initAudio().then(async ok=>{if(!ok)return;
@@ -704,6 +717,7 @@ api=async q=>({ok:true});
  $('av').style.cursor='pointer';$('av').title='點我換寵物';$('av').onclick=()=>pickPet(false);
  const tip=document.createElement('p');tip.className='note2';tip.textContent='（點左上角的寵物可以換一隻）';$('lvs').before(tip);
  if(S.av)levels();else pickPet(true)})();
+
 
 
 
