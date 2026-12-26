@@ -397,5 +397,11 @@ api=async q=>({ok:true});
   const miss=list.filter((it,i)=>!res.find(x=>x.i==i)).map(it=>lab(it.n));
   const t=`【吹吹寵物屋 試玩結果】\n樂器：單簧管\n關卡：${lvl.t.split('　')[1]}・${T.c.modes[MODES.indexOf(mode)]}\n吃完：${done} / ${list.length} 盤${miss.length?'（沒吃：'+miss.join('、')+'）':''}\n平均星星：${st} / 3\n玩了 ${Math.round(secPlay/6)/10} 分鐘，真的有吹 ${Math.round(secBlow/6)/10} 分鐘\n裝置：${/iPhone|iPad/.test(navigator.userAgent)?'iPhone／iPad':/Android/.test(navigator.userAgent)?'Android':'電腦'}\n\n我的感想：`;
   try{await navigator.clipboard.writeText(t);cb.textContent='✅ 已複製！到 LINE 貼上，再寫一句感想'}catch(e){prompt('請複製下面的文字：',t)}};
- levels()})();
+ function pickPet(first){$('pwho').innerHTML=`<span>${me.av}</span>${first?'歡迎來到吹吹寵物屋！':'換一隻寵物'}`;$('pav').hidden=false;$('ppin').hidden=true;
+  $('avs').previousElementSibling.textContent='選一隻寵物帶回家：';$('avs').innerHTML=PETS.map(a=>`<button aria-pressed="${a==me.av}">${a}</button>`).join('');
+  $('avs').querySelectorAll('button').forEach(b=>b.onclick=async()=>{me.av=b.textContent;record();$('pwho').querySelector('span').textContent=me.av;await pop(`<b>${me.av} 來我家了！</b>`,1200);levels()});
+  $('pback').textContent=first?'先用小兔子 🐰':'← 不換了';$('pback').onclick=()=>{record();levels()};show('sPin')}
+ $('av').style.cursor='pointer';$('av').title='點我換寵物';$('av').onclick=()=>pickPet(false);
+ const tip=document.createElement('p');tip.className='note2';tip.textContent='（點左上角的寵物可以換一隻）';$('lvs').before(tip);
+ if(S.av)levels();else pickPet(true)})();
 </script></body></html>
