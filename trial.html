@@ -350,7 +350,7 @@ const BIG=[['👹','低音鬼'],['🦑','墨汁怪'],['🐊','亂咬鱷'],['🦖
 const BOSS=['🐲','走音魔王'];
 const TAUNT=['哈哈～打歪了！','走音啦～','打不到我！','嘿嘿嘿～','再準一點啊！'];
 const AVS=['🦸','👾','🧙','🤖','👽','🦖','🐉','🦈','💀','🛸','⚡','🔥'];
-const PETS=['🐰','🐱','🐶','🐹','🐼','🐨','🐧','🦄','🐥','🐻','🦊','🐸'];
+const PETS=['🐰','🐱','🐶','🐹','🐼','🐨','🐥','🐻','🦊'];/* 12/26 拿掉 🐧🦄（不是正臉）、🐸 */
 const TREATS=[['🍓','草莓'],['🍪','餅乾'],['🍩','甜甜圈'],['🍭','棒棒糖'],['🍙','飯糰'],['🍉','西瓜'],['🧁','杯子蛋糕'],['🍦','冰淇淋'],['🍮','布丁'],['🍡','糰子']];
 const ACC=['','','🎀','🎩','🕶️','🌸','👑','🌈','✨'];
 const acc=lv=>grp=='c'?ACC[Math.min(lv,ACC.length-1)]:'';
@@ -805,6 +805,7 @@ PR.reps=5;PR.brk=6;for(const L of LV['c-CL']){if(L.pm)L.d=`吹 ${L.bt} 拍、休
  $('av').style.cursor='pointer';$('av').title='點我換寵物';$('av').onclick=()=>pickPet(false);
  const tip=document.createElement('p');tip.className='note2';tip.textContent='（點左上角的寵物可以換一隻）';$('lvs').before(tip);
  if(S.av)levels();else pickPet(true)})();
+
 
 
 
