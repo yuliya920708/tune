@@ -177,7 +177,7 @@ const INS={FL:{n:'長笛',tr:0},CL:{n:'單簧管',tr:-2},TP:{n:'小號',tr:-2},H
 const UD=a=>a.concat(a.slice(0,-1).reverse()).map(n=>[n,null]);
 const five=(ns)=>({k:'five',ic:'🍰',t:'第 1 關　五音點心屋',d:'前 5 個音・往上再往下・最後有大蛋糕',m:'s',boss:1,notes:UD(ns)});
 const oct=(ns)=>({k:'oct',ic:'🍭',t:'第 2 關　八度糖果山',d:'一個八度音階・往上再往下・最後有大蛋糕',m:'s',boss:1,notes:UD(ns)});
-const GS=['G2','A2','B2','C3','D3','E3','F#3','G3'],GA={k:'scale',ic:'🏟️',t:'第 1 關　訓練場',d:'G 大調音階・16 隻走音小怪',m:'s',boss:0,notes:GS.concat(GS.slice().reverse()).map(n=>[n,null])};
+const BS=['Bb1','C2','D2','Eb2','F2','G2','A2','Bb2'],GA={k:'bscale',ic:'🏟️',t:'第 1 關　訓練場',d:'降 B 大調音階・15 隻走音小怪',m:'s',boss:0,notes:UD(BS)};
 // 長音＝(Up)Lifted 分譜 2 拍以上、出現 3 次以上的音，依次數排
 const LV={
  'c-FL':[five(['Bb4','C5','D5','Eb5','F5'])],
@@ -186,11 +186,11 @@ const LV={
  'c-HN':[five(['F4','G4','A4','Bb4','C5']),oct(['F4','G4','A4','Bb4','C5','D5','E5','F5'])],
  'c-TB':[five(['Bb2','C3','D3','Eb3','F3'])],
  'a-TU':[GA,{k:'song',ic:'🏰',t:'第 2 關　魔王城',d:'(Up)Lifted 的長音・最後有大魔王',m:'b',boss:1,notes:[['D2',[11,13,16,17,24,26]],['G2',[1,29,31,37,43,50]],['C2',[31,34,35,39,71,72]],['B1',[33,34,40,41,72]],['E2',[30,38,41,94]],['C#2',[35,83,85,87]],['F#2',[145,147,149,151]],['A1',[84,86,88]],['A2',[122,153,155]]]}],
- 'a-TB':[GA,{k:'song',ic:'🏰',t:'第 2 關　魔王城',d:'(Up)Lifted 的長音・最後有大魔王',m:'b',boss:1,notes:[['D4',[23,24,25,29,33,36]],['B3',[1,29,30,31,34,37]],['C#4',[35,83,85,87,88]],['G3',[10,12,14,21,52,54]],['A3',[10,13,15,17,22,37]],['C4',[16,31,34,35,39,53]],['E4',[41,65,141,153,156]]]}]};
+ 'a-TB-old':[GA,{k:'song',ic:'🏰',t:'第 2 關　魔王城',d:'(Up)Lifted 的長音・最後有大魔王',m:'b',boss:1,notes:[['D4',[23,24,25,29,33,36]],['B3',[1,29,30,31,34,37]],['C#4',[35,83,85,87,88]],['G3',[10,12,14,21,52,54]],['A3',[10,13,15,17,22,37]],['C4',[16,31,34,35,39,53]],['E4',[41,65,141,153,156]]]}]};
 // 指法（譜上的音）
 const VALVE={TP:{C4:'000',D4:'101',E4:'110',F4:'100',G4:'000'},HN:{F4:'100',G4:'000',A4:'110',Bb4:'100',C5:'000',D5:'100',E5:'000',F5:'100'},
- TU:{A1:'010',B1:'111',C2:'101','C#2':'011',D2:'110',E2:'010',F2:'000','F#2':'011',G2:'110',A2:'010',B2:'110',C3:'100',D3:'000',E3:'010','F#3':'011',G3:'110'}};
-const VTIP={TU:{B1:'容易偏高，嘴唇放鬆',C2:'容易偏高，嘴唇放鬆','C#2':'容易偏高，嘴唇放鬆',A1:'最低音，喉嚨打開'}};
+ TU:{A1:'010',Bb1:'000',B1:'111',Eb2:'100',C2:'101','C#2':'011',D2:'110',E2:'010',F2:'000','F#2':'011',G2:'110',A2:'010',B2:'110',C3:'100',D3:'000',E3:'010','F#3':'011',G3:'110'}};
+const VTIP={TU:{Bb1:'低音，喉嚨打開、氣放慢',B1:'容易偏高，嘴唇放鬆',C2:'容易偏高，嘴唇放鬆','C#2':'容易偏高，嘴唇放鬆',A1:'最低音，喉嚨打開'}};
 const TBP={Bb2:1,C3:6,D3:4,Eb3:3,F3:1,G2:4,A2:2,B2:7,E3:2,'F#3':5,G3:4,A3:2,B3:4,C4:3,'C#4':2,D4:1,E4:2};
 const CLF={C4:['111000',0,1],D4:['110000',0,1],E4:['100000',0,1],F4:['000000',0,1],G4:['000000',0,0,'全部放開'],A4:['000000',0,0,'左食指：A 鍵'],B4:['111111',1,1,'小指：E／B 鍵'],C5:['111111',1,1,'小指：F／C 鍵']};
 // 長笛：大拇指、左 1 2 3、右 1 2 3、右小指（降E鍵）
@@ -278,6 +278,7 @@ let lvl,mode,list,idx,res,combo=0,earned=0,GREEN=20;
 const best=(l,i)=>me.prog[l+'-'+MODES[i].k]||0;
 function levels(){const xp=me.xp||0;$('av').textContent=me.av||'❔';$('hn').textContent=`${me.n}　Lv.${lvOf(xp)}`;$('xpb').style.width=(xp%200)/2+'%';$('hc').textContent=T[grp].cur+' '+xp;$('av').innerHTML=(me.av||'❔')+(acc(lvOf(xp))?`<sup style="font-size:18px">${acc(lvOf(xp))}</sup>`:'');
  const L=LV[grp+'-'+me.ins]||[];$('lvs').innerHTML='';
+ if(!L.length)$('lvs').innerHTML=`<div class="lv"><div class="ic">🥁</div><div><b>你的關卡準備中</b><span>${esc(me.n)} 的節奏訓練關卡正在做，敬請期待！</span></div></div>`;
  L.forEach(l=>{const d=document.createElement('div');d.className='lv'+(l.boss&&l.m=='b'?' boss':'');d.innerHTML=`<div class="ic">${l.ic}</div><div><b>${l.t}</b><span>${l.d}</span><div class="md"></div></div>`;
   const md=d.querySelector('.md');MODES.forEach((m,i)=>{const open=i==0||best(l.k,i-1)>0,st=best(l.k,i),x=document.createElement('button');x.className=m.k;x.disabled=!open;
    x.innerHTML=open?`${T[grp].modes[i]} <em>${'★'.repeat(st)}</em>`:`${T[grp].modes[i]} 🔒`;x.onclick=()=>begin(l,i);md.appendChild(x)});$('lvs').appendChild(d)});
