@@ -458,7 +458,7 @@ async function loadNote(){const it=list[idx];passed=true;
  $('mname').textContent=(it.boss?'👑 ':'')+it.mn;$('hp').style.width='100%';$('hp').parentNode.classList.remove('heal');
  $('nm').innerHTML=`${it.boss?`<em>${T[grp].bossLabel}</em>`:''}${lab(it.n)}<small>${nameOf(it.n)}</small>`;
  $('fg').innerHTML=fing(it.n)+(it.bars?`<p class="bars">曲子第 ${it.bars.join('、')}… 小節</p>`:'');
- $('skip').style.display='none';tgt=midiOf(it.n)+INS[me.ins].tr;held=0;sound=0;rwRun=0;pLoad(tgt);streak=0;bestS=0;offT=0;healSaid=false;hist=[];quiet=9;goal=it.boss?C.boss:C.hold;tFirst=null;upd(null,0);
+ $('skip').style.display='none';tgt=midiOf(it.n)+INS[me.ins].tr;held=0;sound=0;rwRun=0;pLoad(tgt);if(tgt<PLOW)pLoad(tgt+12);streak=0;bestS=0;offT=0;healSaid=false;hist=[];quiet=9;goal=it.boss?C.boss:C.hold;tFirst=null;upd(null,0);
  if(it.boss){await pop(T[grp].bossIn(C.boss),1800,'warn');if($('sPlay').hidden)return}
  t0=performance.now();passed=false}
 function upd(c,oct,raw){const k=me.ins,t=T[grp],tp=TIP[k]||TIP.TU;let st=t.idle,hint='',col='#a9c4ff',on=false;
@@ -564,13 +564,16 @@ const PCENT={33:5.2,36:5.1,39:6.3,42:2.3,45:4.5,48:-2.1,51:2.8,54:.3,57:4.7,60:4
 const pSample=m=>Math.max(33,Math.min(84,33+3*Math.round((m-33)/3)));
 const pName=s=>['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'][s%12]+(Math.floor(s/12)-1);
 function pLoad(m){if(!ac)return Promise.resolve(null);const s=pSample(Math.round(m));
- if(!PBUF[s])PBUF[s]=fetch(PBASE+pName(s)+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete PBUF[s];return null});return PBUF[s]}
+ if(!PBUF[s])PBUF[s]=fetch(PBASE+pName(s)+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(buf=>{let pk=0;for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c),n=Math.min(d.length,buf.sampleRate*3);for(let i=0;i<n;i+=2){const v=Math.abs(d[i]);if(v>pk)pk=v}}buf._n=pk?Math.min(5,.9/pk):1;return buf}).catch(()=>{delete PBUF[s];return null});return PBUF[s]}
 function synthTone(m,dur){const f=A4*2**((m-69)/12),t=ac.currentTime,o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();
  o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=Math.max(500,f*5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.08);g.gain.setValueAtTime(.3,t+dur-.2);g.gain.linearRampToValueAtTime(0,t+dur);
  o.connect(lp).connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05)}
-async function piano(m,dur,vol){vol=vol||1;if(!ac)return;const s=pSample(Math.round(m)),buf=await pLoad(m);if(!buf){synthTone(m,dur);return}// 載不到就用原本的電子音
- const t=ac.currentTime,src=ac.createBufferSource(),g=ac.createGain();src.buffer=buf;src.playbackRate.value=2**((m-s)/12-(PCENT[s]||0)/1200)*A4/440;
- g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+dur-.3);g.gain.linearRampToValueAtTime(0,t+dur);src.connect(g).connect(ac.destination);src.start(t);src.stop(t+dur+.05)}
+/* 錄音本身很小聲（峰值只有 0.2～0.4）→ 每個檔自動放大到 0.9（buf._n）。低於 C3 的音手機喇叭放不太出來 → 疊一個高八度的同一個音 */
+const PLOW=48;
+async function piano(m,dur,vol){vol=vol||1;if(!ac)return;const low=m<PLOW,[buf,b2]=await Promise.all([pLoad(m),low?pLoad(m+12):null]);if(!buf){synthTone(m,dur);return}// 載不到就用原本的電子音
+ const t=ac.currentTime,one=(mm,bf,v)=>{const s=pSample(Math.round(mm)),src=ac.createBufferSource(),g=ac.createGain();src.buffer=bf;src.playbackRate.value=2**((mm-s)/12-(PCENT[s]||0)/1200)*A4/440;v*=bf._n||1;
+  g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+dur-.3);g.gain.linearRampToValueAtTime(0,t+dur);src.connect(g).connect(ac.destination);src.start(t);src.stop(t+dur+.05)};
+ if(low&&b2){one(m,buf,vol*.55);one(m+12,b2,vol*.45)}else one(m,buf,vol)}
 $('ref').onclick=()=>{if(!ac||passed)return;ac.resume();piano(tgt,2);refUntil=performance.now()+2400};
 addEventListener('pagehide',()=>{if(grp=='c'&&rw)rwSave();if(!$('sPlay').hidden&&me&&(res.length||secBlow>3)){me.xp=(me.xp||0)+earned;earned=0;record('關掉網頁')}});
 // ===== 努力獎勵（C團）：只要有吹、有累積就拿得到，存在這台裝置（localStorage）
