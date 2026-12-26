@@ -129,7 +129,7 @@ body.c .err{background:#ffe0e6;color:#a0203a}
 <div class="title" id="ctitle">走音怪獸大作戰</div>
 <p class="note2" id="cpick"></p>
 <div class="roster" id="roster"></div>
-<div class="foot"><button id="reload">🔄 更新排行</button></div>
+<div class="foot"><button id="reload">🔄 更新排行</button><button id="chcode">換代號</button></div>
 </section>
 
 <section id="sPin" hidden>
@@ -226,7 +226,7 @@ const lvOf=xp=>Math.floor(xp/200)+1;
 function show(id){['sCode','sCover','sPin','sLv','sPlay','sDone'].forEach(s=>$(s).hidden=s!=id);scrollTo(0,0)}
 function pop(html,ms,cls){const p=$('pop');p.className='pop'+(cls?' '+cls:'');$('popc').innerHTML=html;p.style.display='flex';return new Promise(r=>setTimeout(()=>{p.style.display='none';r()},ms))}
 // ===== 後台
-let code=localStorage.getItem('tm-code')||'',grp=null,players=[],me=null,C=null;
+let code=new URLSearchParams(location.search).get('code')||localStorage.getItem('tm-code')||'',grp=null,players=[],me=null,C=null;
 async function api(q,post){if(!API)return demo(q);
  const r=post?await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q)}):await fetch(API+'?'+new URLSearchParams(q));return r.json()}
 function demo(q){const g=q.code.toLowerCase().startsWith('a')?'a':q.code.toLowerCase().startsWith('c')?'c':null;if(!g)return{ok:false,err:'code'};
@@ -251,6 +251,7 @@ function cover(r){grp=r.g;C=CFG[grp];players=r.players;theme();$('ctitle').inner
 function theme(){document.body.className=grp;$('ref').textContent=T[grp].ref;$('skip').textContent=T[grp].skip;$('again').textContent=T[grp].again;$('home').textContent=T[grp].home;document.title=T[grp].title}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $('reload').onclick=loadCover;
+$('chcode').onclick=()=>{localStorage.removeItem('tm-code');code='';$('code').value='';$('cmsg').textContent='';document.body.className='';show('sCode')};
 // ===== 圖案密碼
 let pk=null,pin='',pin1='',avSel='',pstep='';
 function pinStart(p){pk=p;pin='';pin1='';avSel=p.av||'';$('pmsg').textContent='';$('pwho').innerHTML=`<span>${p.av||'❔'}</span>${esc(p.n)}`;
