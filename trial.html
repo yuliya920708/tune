@@ -181,16 +181,17 @@ body.c .arena.bg3{background:linear-gradient(180deg,rgba(255,200,48,.35),transpa
 .cpn{position:relative;border:3px dashed #ffc830;border-radius:16px;overflow:hidden;background:repeating-linear-gradient(45deg,#fffdf3 0 10px,#fff8e0 10px 20px)}.cpn .ch{background:#ffc830;color:#fff;font-weight:700;font-size:19px;padding:6px}.cb2{padding:10px}.cb2 .cpet{font-size:48px;display:block}.cb2 b{color:#5a3a5c;font-size:22px}.cb2 small{color:#a07a9c}
 .cpn .ck{font-size:20px;letter-spacing:2px;background:#fff;border-radius:10px;display:inline-block;padding:2px 10px}.stamp{position:absolute;right:10px;top:50px;transform:rotate(-14deg);border:4px solid #e0475f;color:#e0475f;border-radius:12px;padding:2px 8px;font-weight:700;font-size:18px;background:rgba(255,255,255,.8)}
 .rest{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(180deg,#e3f6ff,#fff0f7);z-index:55;padding:20px;text-align:center;color:#5a3a5c}
-.rest>div{max-width:380px;width:100%}.rpet{font-size:90px;animation:br 4s ease-in-out infinite}.rpet span{font-size:44px;display:inline-block;animation:nod 1s ease-in-out infinite}@keyframes br{50%{transform:scale(1.08)}}
+.rest>div{max-width:380px;width:100%}.rpet{font-size:90px;animation:br 4s ease-in-out infinite}.rpet>span:not(.dress){font-size:44px;display:inline-block;animation:nod 1s ease-in-out infinite}@keyframes br{50%{transform:scale(1.08)}}
 .rest b{display:block;font-size:24px;margin:10px 0;min-height:64px}.rbar{height:12px;border-radius:8px;background:#fff;border:2px solid #c8e6f7;overflow:hidden}.rbar i{display:block;height:100%;background:#9ad4f5}
 .rest small{display:block;margin-top:10px;color:#a07a9c;font-size:14px}.rest button{margin-top:14px;border:3px solid #5a3a5c;border-radius:16px;background:#fff1b3;padding:10px 20px;font-size:20px;box-shadow:0 4px 0 #c98aa8;color:#5a3a5c}.rest .lnk2{display:block;margin:14px auto 0;border:0;background:none;box-shadow:none;font-size:14px;color:#a07a9c;text-decoration:underline;padding:0}
 
 /* ===== 團練長音 */
-#prb{display:none}#sPlay.pr #prb{display:block}#sPlay.pr #ref,#sPlay.pr #skip{display:none}
+#prb{display:none}.prhow{text-align:left;margin:10px auto;display:inline-block}.prhow p{font-size:19px;margin:8px 0}.prhow b{display:inline;font-size:19px;color:#ff6fa8}.prhow .d{display:inline-block;width:18px;height:18px;border-radius:50%;background:#ff93bd;vertical-align:-2px;margin-right:6px}.prhow .d.r{background:#9ad4f5}
+#sPlay.pr #prb{display:block}#sPlay.pr #ref,#sPlay.pr #skip{display:none}
 #prb{background:#fff;border:2px solid #F2DCE4;border-radius:18px;box-shadow:0 6px 18px rgba(180,110,140,.14);padding:8px 12px;margin-top:10px;color:#5a3a5c}
 .prtop{display:flex;align-items:center;gap:12px}.prbeat{display:flex;gap:7px}.prbeat i{width:20px;height:20px;border-radius:50%;background:#f3e6ec;transition:transform .08s}
 .prbeat i.on{background:#9ad4f5;transform:scale(1.25)}.prbeat i.on.blow{background:#ff93bd}
-.prtxt{font-size:24px;font-weight:700;flex:1}.prtxt small{font-size:15px;font-weight:500;color:#a07a9c;margin-left:8px}
+.prtxt{font-size:24px;font-weight:700;flex:1}.prtxt big{font-size:32px;color:#ff6fa8;margin-left:4px}.prtxt small{font-size:15px;font-weight:500;color:#a07a9c;margin-left:8px}
 .prreps{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:6px}.prreps span{aspect-ratio:1;border-radius:50%;background:#fff6fa;border:1.5px solid #f2dce4;display:flex;align-items:center;justify-content:center;font-size:12px;color:#d8b8c8}
 .prreps span.cur{border-color:#ff93bd;box-shadow:0 0 0 2px #ffd6e6}
 /* ===== C團 柔和繪本風（只改外觀，放在最後覆蓋前面的設定） */
@@ -628,17 +629,17 @@ let sc=0;
 document.querySelectorAll('#rwtabs button,#rwbar .rwbtn button').forEach(b=>b.onclick=()=>rwOpen(b.dataset.t));
 $('rwback').onclick=()=>levels();$('seepet').onclick=()=>rwOpen('dr');$('av').onclick=()=>{if(grp=='c')rwOpen('dr')};
 // 休息防頭暈：正常呼吸、放鬆，不是再多吸大氣
-function rest(){const sec=REST[me.ins][1],S=['🛋️ 寵物吃飽在打嗝，我們也休息一下～','🌿 平常那樣呼吸就好','🙆 肩膀聳起來……放下～','👐 甩甩手，準備好了嗎？'];
+function rest(sec0,first){const sec=sec0||REST[me.ins][1],S=[first||'🛋️ 休息一下','🌿 慢慢呼吸','🙆 肩膀放鬆','👐 甩甩手'];
  return new Promise(res=>{const R=$('rest');R.style.display='flex';$('rpet').innerHTML=dress(me.av||'🐰',myAcc())+(rw&&rw.eq.pal?`<span>${RW.pal[rw.eq.pal][0]}</span>`:'');$('rgo').hidden=true;$('rskip').hidden=false;
   let t=0,iv;const step=sec*1000/S.length;
   const end=ok=>{clearInterval(iv);R.style.display='none';if(ok&&rw){rw.rests++;rwSave();if(RW.pal.some(it=>it[2]&&isOpen(it)&&!rw.seen.includes(it[1])))setTimeout(()=>say('✨ 好像有新小跟班來陪你囉！'),150)}res()};
   const tick=()=>{if($('sPlay').hidden){end(false);return}
-   if(t>=sec*1000){clearInterval(iv);$('rtxt').textContent='休息好了！繼續餵寵物吧 💪';$('rbar').style.width='100%';$('rgo').hidden=false;$('rskip').hidden=true;return}
+   if(t>=sec*1000){clearInterval(iv);$('rtxt').textContent='好了！按下面繼續 💪';$('rbar').style.width='100%';$('rgo').hidden=false;$('rskip').hidden=true;return}
    $('rtxt').textContent=S[Math.floor(t/step)];$('rbar').style.width=t/(sec*10)+'%';t+=100};
   iv=setInterval(tick,100);tick();$('rgo').onclick=()=>end(true);$('rskip').onclick=()=>end(false)})}
 
 // ===== 團練長音（C團）：♩=60，吹 4 拍、休息 4 拍，每個音 10 次，照指揮平常的練法
-const PR={bpm:60,reps:10,need:3,greenNeed:2};// need：4 拍裡至少穩穩吹 3 秒才算一次；greenNeed：綠區 2 秒以上多一顆星
+const PR={bpm:60,reps:10,need:3,greenNeed:2,brk:12};// brk：每個音 10 次吹完後休息幾秒// need：4 拍裡至少穩穩吹 3 秒才算一次；greenNeed：綠區 2 秒以上多一顆星
 let prOn=false,prTok=0,prOK=0;
 const prac=ns=>({k:'prac',pm:1,ic:'🎼',t:'每日　團練長音',d:`跟著拍子：吹 4 拍、休息 4 拍，每個音 ${PR.reps} 次`,m:'s',boss:0,notes:ns.map(n=>[n,null])});
 ['FL','CL','TP','HN','TB'].forEach(k=>{const L=LV['c-'+k];if(L&&L[0])L.unshift(prac(L[0].notes.slice(0,5).map(x=>x[0])))});
@@ -649,7 +650,8 @@ function prRef(){if(!ac)return;const f=A4*2**((tgt-69)/12),t=ac.currentTime,o=ac
  o.connect(lp).connect(g).connect(ac.destination);o.start(t);o.stop(t+1.85)}
 function startPractice(L){lvl=L;mode=MODES[0];GREEN=C.g[0];$('zg').style.left=$('zg').style.right=(50-GREEN)+'%';
  const off=Math.floor(Math.random()*TREATS.length);list=L.notes.map((x,i)=>{const m=TREATS[(i+off)%TREATS.length];return{n:x[0],e:m[0],mn:m[1],boss:false}});
- idx=0;res=[];combo=0;earned=0;secPlay=0;secBlow=0;rwLv=0;rwRun=0;if(rw)rwPrep();$('sPlay').classList.add('pr');show('sPlay');initAudio().then(ok=>{if(ok)prNote()})}
+ idx=0;res=[];combo=0;earned=0;secPlay=0;secBlow=0;rwLv=0;rwRun=0;if(rw)rwPrep();$('sPlay').classList.add('pr');show('sPlay');initAudio().then(async ok=>{if(!ok)return;
+ await modal(`<div class="big">🎼</div><b>團練長音</b><div class="prhow"><p><span class="d"></span><b>點點變粉紅</b>　吹 4 拍</p><p><span class="d r"></span><b>點點變藍色</b>　休息 4 拍</p><p>一個音吹 <b>10 次</b>，再換下一個音</p></div>`,'開始 ▶');if(!$('sPlay').hidden)prNote()})}
 async function prNote(){const tok=++prTok;prOn=true;prOK=0;await loadNote();passed=true;if(tok!=prTok||$('sPlay').hidden)return;
  $('prog').textContent=`團練長音　${idx+1} / ${list.length}`;
  const it=list[idx],R=[];let T0=performance.now(),lastB=-1,steady=0,green=0,lt=T0;
@@ -665,15 +667,15 @@ async function prNote(){const tok=++prTok;prOn=true;prOK=0;await loadNote();pass
    if(k>=PR.reps*8){prDone(R);return}
    const first=k<0?b==0:(w==0||w==4);prTone(first?1500:1000,.04,blow?.05:.12);if(k<0&&b==0)prRef();
    [...$('prbeat').children].forEach((d,i)=>d.className=i==w%4?'on'+(blow?' blow':''):'');
-   $('prtxt').innerHTML=k<0?(b<2?'👂 先聽聽看':'😮 吸～'):blow?`🎺 吹！<small>第 ${rep+1} 次</small>`:(w==7?'😮 吸～':rep==PR.reps-1?'🌿 休息，準備換下一個音':'🌿 休息')}
-  if(!blow){hist=[];upd(null,0);$('st').textContent=k<0?(b<2?'👂 聽目標音':'😮 吸～'):w==7?'😮 吸～':'🌿 休息一下';$('hint').textContent='';return}
-  const m=detect();if(m==null){upd(null,0);$('st').textContent='🎺 吹～';return}
+   $('prtxt').innerHTML=k<0?(b<2?'👂 聽':'😮 吸氣'):blow?`🎺 吹 <big>${w+1}</big><small>第 ${rep+1} 次</small>`:w==7?'😮 吸氣':`🌿 休息 <big>${w-3}</big>`}
+  if(!blow){hist=[];upd(null,0);$('st').textContent='';$('hint').textContent='';return}
+  const m=detect();if(m==null){upd(null,0);$('st').textContent='🎺 吹！';return}
   const d=m-tgt,kk=Math.round(d/12),c=(d-12*kk)*100;secBlow+=dt;
   hist.push(c);if(hist.length>7)hist.shift();const med=hist.slice().sort((a,b)=>a-b)[hist.length>>1];if(hist.length<3)return;
   upd(med,kk!=0);if(Math.abs(med)<=50){steady+=dt;rwRun+=0;if(rw)rwAdd(dt,it.e);if(Math.abs(med)<=GREEN)green+=dt}else rwRun=0};
  hist=[];requestAnimationFrame(tick)}
-function prDone(R){prOn=false;const ok=R.filter(r=>r>0).length,g=R.filter(r=>r==2).length,s=ok>=8?(g>=5?3:2):ok>=4?1:0;
- if(s)res.push({...list[idx],s,i:idx});idx++;if(idx<list.length)prNote();else{passed=true;tgt=null;finish()}}
+async function prDone(R){prTok++;prOn=false;/* 先停掉這個音的計時，免得休息時它繼續跑 */const ok=R.filter(r=>r>0).length,g=R.filter(r=>r==2).length,s=ok>=8?(g>=5?3:2):ok>=4?1:0;
+ if(s)res.push({...list[idx],s,i:idx});idx++;if(idx<list.length){passed=true;await rest(PR.brk,`✅ 第 ${idx} 個音吹完了！`);if($('sPlay').hidden)return;prNote()}else{passed=true;tgt=null;finish()}}
 // ===== 新手導覽（C團）：第一次自動打開，選關畫面「❔ 怎麼玩」可以再看
 let obPg=0;
 function onbOpen(){if(grp!='c')return;obPg=0;const pet=(me&&me.av)||'🐰';$('obpet').textContent=pet;$('obpet2').textContent=pet;$('onb').style.display='flex';onbGo(0)}
@@ -702,6 +704,7 @@ api=async q=>({ok:true});
  $('av').style.cursor='pointer';$('av').title='點我換寵物';$('av').onclick=()=>pickPet(false);
  const tip=document.createElement('p');tip.className='note2';tip.textContent='（點左上角的寵物可以換一隻）';$('lvs').before(tip);
  if(S.av)levels();else pickPet(true)})();
+
 
 
 
