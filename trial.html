@@ -108,6 +108,7 @@ body.c .pad button,body.c .avs button{background:#fff;border-color:#ffb3d1;box-s
 body.c .arena{background:linear-gradient(180deg,#fff7fb,#ffe6f1 70%,#ffd6e8);border-color:#ffb3d1}body.c .gun,body.c .beam{display:none}body.c .pet{display:block}
 body.c .mon{top:30px;font-size:86px}body.c .mon.big{font-size:100px;top:24px}body.c .mon.hit{animation:wob .3s ease-in-out infinite;filter:none}@keyframes wob{50%{transform:translateX(-50%) rotate(8deg)}}
 body.c .mname{color:#c0508a;top:6px}body.c .hpb{top:auto;bottom:8px;left:auto;right:10px;width:90px;height:14px;background:#fff;border:2px solid #e8a0c0}body.c .hpb i{background:linear-gradient(90deg,#ffc830,#ff7bb0)}body.c .hpb:before{content:"肚子";position:absolute;right:96px;top:-6px;font-size:13px;color:#c0508a;white-space:nowrap}
+body.c .hpb{overflow:visible}body.c .hpb i{border-radius:6px}
 body.c .hpb.heal i{background:linear-gradient(90deg,#ffc830,#ff7bb0)}
 body.c .dmg{text-shadow:none;font-size:30px}body.c .boom{top:40px}
 body.c .tgt{border:3px solid #ffb3d1}body.c .st{text-shadow:0 2px 0 #fff}body.c .hint{color:#c06a00}
@@ -189,7 +190,7 @@ const LV={
  'a-TB':[GA,{k:'song',ic:'🏰',t:'第 2 關　魔王城',d:'(Up)Lifted 的長音・最後有大魔王',m:'b',boss:1,notes:[['D4',[23,24,25,29,33,36]],['B3',[1,29,30,31,34,37]],['C#4',[35,83,85,87,88]],['G3',[10,12,14,21,52,54]],['A3',[10,13,15,17,22,37]],['C4',[16,31,34,35,39,53]],['E4',[41,65,141,153,156]]]}]};
 // 指法（譜上的音）
 const VALVE={TP:{C4:'000',D4:'101',E4:'110',F4:'100',G4:'000'},HN:{F4:'100',G4:'000',A4:'110',Bb4:'100',C5:'000',D5:'100',E5:'000',F5:'100'},
- TU:{A1:'010',B1:'111',C2:'101','C#2':'011',D2:'110',E2:'010',F2:'000','F#2':'011',G2:'110',A2:'010',B2:'110',C3:'100',D3:'000',E3:'010','F#3':'011',G3:'110'}};
+ TU:{A1:'010',B1:'111',C2:'101','C#2':'011',D2:'110',E2:'010',F2:'000','F#2':'011',G2:'110',A2:'010',Bb2:'000',B2:'110',C3:'100',D3:'000',E3:'010','F#3':'011',G3:'110'}};
 const VTIP={TU:{B1:'容易偏高，嘴唇放鬆',C2:'容易偏高，嘴唇放鬆','C#2':'容易偏高，嘴唇放鬆',A1:'最低音，喉嚨打開'}};
 const TBP={Bb2:1,C3:6,D3:4,Eb3:3,F3:1,G2:4,A2:2,B2:7,E3:2,'F#3':5,G3:4,A3:2,B3:4,C4:3,'C#4':2,D4:1,E4:2};
 const CLF={C4:['111000',0,1],D4:['110000',0,1],E4:['100000',0,1],F4:['000000',0,1],G4:['000000',0,0,'全部放開'],A4:['000000',0,0,'左食指：A 鍵'],B4:['111111',1,1,'小指：E／B 鍵'],C5:['111111',1,1,'小指：F／C 鍵']};
