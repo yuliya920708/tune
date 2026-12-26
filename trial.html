@@ -610,7 +610,7 @@ const isOpen=it=>!it[2]||metric(it[2])>=it[3];
 const condTxt=(t,n)=>t=='lv'?`升到 Lv.${n}`:t=='total'?`累積吹 ${fmt(n)}`:t=='hold'?`一口氣穩穩吹 ${n} 秒`:t=='spirit'?`收集 ${n} 隻精靈`:`乖乖休息 ${n} 次`;
 const ALLIT=()=>[...RW.hw,...RW.fx,...RW.bg,...RW.pal];
 function rwEnsure(){const k=rwKey();if(!rw||rw._k!=k){rw=Object.assign({total:0,today:0,day:'',got:false,maxHold:0,days:0,stamps:0,rests:0,mon:{},stk:{},eq:{hw:0,fx:0,bg:0,pal:0},cpn:[],pend:[],seen:[]},JSON.parse(localStorage.getItem(k)||'{}'));rw._k=k;if(rw.v!=2){rw.eq.hw=0;rw.v=2}}rwDay()}
-/* 每天的紀錄（給爸媽看）：b＝有吹出聲音的秒數、s＝穩穩吹（±50 cents、八度對）、pl＝陪練時吹的秒數（不看音準）、n＝每個音 [吹, 穩] */
+/* 每天的紀錄（給爸媽看）：b＝有吹出聲音的秒數、s＝穩穩吹（±50 cents、八度對）、pl＝陪練時吹的秒數（只擋錯音，不看準不準）、n＝每個音 [吹, 穩] */
 function lg(){const d=today();rw.log=rw.log||{};if(!rw.log[d]){rw.log[d]={b:0,s:0,pl:0,n:{}};const ks=Object.keys(rw.log).sort();while(ks.length>30)delete rw.log[ks.shift()]}return rw.log[d]}
 function nlog(n,b,s,pl){if(!rw)return;const L=lg();L.b+=b;L.s+=s;L.pl+=pl||0;if(!pl){const x=L.n[n]||(L.n[n]=[0,0]);x[0]+=b;x[1]+=s}}
 const ratio=x=>x&&x.b-(x.pl||0)>=10?Math.round(x.s/(x.b-(x.pl||0))*100):null;
@@ -715,7 +715,7 @@ function rest(sec0,first){const sec=sec0||REST[me.ins][1],S=[first||'🛋️ 休
 
 // ===== 團練長音（C團）：♩=60，吹 4 拍、休息 4 拍，每個音 10 次，照指揮平常的練法
 const PR={bpm:60,reps:10,need:3,greenNeed:2,brk:12};// brk：每個音 10 次吹完後休息幾秒// need：4 拍裡至少穩穩吹 3 秒才算一次；greenNeed：綠區 2 秒以上多一顆星
-let prQ=0,prOn=false,prTok=0,prOK=0,prPL=localStorage.getItem('tm-pl')=='1';// prPL：陪練（鋼琴陪吹，不看準不準）
+let prQ=0,prOn=false,prTok=0,prOK=0,prPL=localStorage.getItem('tm-pl')=='1';// prPL：陪練（鋼琴陪吹，只擋明顯錯的音）
 function micRMS(){if(!an)return 0;an.getFloatTimeDomainData(raw);let r=0;for(let i=0;i<4096;i++)r+=raw[i]*raw[i];return Math.sqrt(r/4096)}
 const prac=(ns,bt)=>({k:bt==4?'prac':'pracl',pm:1,bt,ic:bt==4?'🎼':'⛰️',t:bt==4?'熱身　團練長音':'耐力　團練長音',d:`吹 ${bt} 拍、休息 4 拍，每個音 ${PR.reps} 次`,m:'s',boss:0,notes:ns.map(n=>[n,null])});
 ['FL','CL','TP','HN','TB'].forEach(k=>{const L=LV['c-'+k];if(L&&L[0]){const ns=L[0].notes.slice(0,5).map(x=>x[0]);L.unshift(prac(ns,4));L.push(prac(ns,6))}});
@@ -743,9 +743,11 @@ async function prNote(){const tok=++prTok;prOn=true;prOK=0;await loadNote();pass
    [...$('prbeat').children].forEach((d,i)=>d.className=i==(k<0?b:blow?w:w-bt)?'on'+(blow?' blow':''):'');
    $('prtxt').innerHTML=k<0?(b<2?'👂 聽':'😮 吸氣'):blow?`🎺 吹 <big>${w+1}</big><small>第 ${rep+1} 次</small>`:w==cyc-1?'😮 吸氣':`🌿 休息 <big>${w-bt+1}</big>`}
   if(!blow){hist=[];upd(null,0);$('st').textContent='';$('hint').textContent='';if(k<0&&b<2&&now-T0>300)base.push(micRMS());return}
-  if(prPL){/* 陪練：麥克風也聽得到鋼琴，所以不看音準；樂器貼著手機吹會比鋼琴大聲很多，用音量判斷有沒有在吹 */
+  if(prPL){/* 陪練：麥克風也聽得到鋼琴。用音量判斷有沒有在吹（樂器貼著手機比鋼琴大聲很多），再擋掉明顯不是這個音的（差 70 音分以上；八度不管、準不準不管） */
    const bs=base.length?base.slice().sort((a,b)=>a-b)[base.length>>1]:0,r=micRMS();upd(null,0);
-   if(r>Math.max(.012,bs*2.5)){steady+=dt;secBlow+=dt;nlog(it.n,dt,0,dt);if(rw)rwAdd(dt,it.e,1);$('st').textContent='🎹 很好，繼續吹';const p=$('pet');if(!p.classList.contains('yum'))p.className='pet eat'}else{rwRun=0;$('st').textContent='🎹 跟著鋼琴吹'}return}
+   const loud=r>Math.max(.012,bs*2.5);let md=0;if(loud){const m=detect();if(m!=null){const d=m-tgt;hist.push((d-12*Math.round(d/12))*100);if(hist.length>5)hist.shift()}if(hist.length>=3)md=hist.slice().sort((a,b)=>a-b)[hist.length>>1]}else hist=[];
+   if(loud&&Math.abs(md)>70){rwRun=0;secBlow+=dt;$('st').textContent='🎹 不是這個音';$('hint').textContent=md>0?'太高了，聽鋼琴':'太低了，聽鋼琴';$('pet').className='pet';return}
+   if(loud){steady+=dt;secBlow+=dt;nlog(it.n,dt,0,dt);if(rw)rwAdd(dt,it.e,1);$('st').textContent='🎹 很好，繼續吹';const p=$('pet');if(!p.classList.contains('yum'))p.className='pet eat'}else{rwRun=0;$('st').textContent='🎹 跟著鋼琴吹'}return}
   const m=detect();if(m==null){prQ+=dt;upd(null,0);$('st').textContent='🎺 吹！';if(prQ>6)$('hint').textContent=NOSND;return}
   prQ=0;secBlow+=dt;const j=judge(m);if(!j)return;const med=j.c,ok=!j.k&&Math.abs(med)<=50;
   upd(med,j.k,j.raw);nlog(it.n,dt,ok?dt:0);if(ok){steady+=dt;if(rw)rwAdd(dt,it.e);if(Math.abs(med)<=GREEN)green+=dt}else rwRun=0};
@@ -801,6 +803,7 @@ api=async q=>({ok:true});
  $('av').style.cursor='pointer';$('av').title='點我換寵物';$('av').onclick=()=>pickPet(false);
  const tip=document.createElement('p');tip.className='note2';tip.textContent='（點左上角的寵物可以換一隻）';$('lvs').before(tip);
  if(S.av)levels();else pickPet(true)})();
+
 
 
 
