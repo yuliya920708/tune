@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>試玩版 吹吹寵物屋（單簧管）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <style>
 :root{--ink:#131a3a;--y:#ffd53d;--g:#4fd18b;--r:#ff5a6a;--c:#3ee8ff;--p:#b66bff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}html{-webkit-text-size-adjust:100%}
@@ -183,6 +184,36 @@ body.c .arena.bg3{background:linear-gradient(180deg,rgba(255,200,48,.35),transpa
 .rest>div{max-width:380px;width:100%}.rpet{font-size:90px;animation:br 4s ease-in-out infinite}.rpet span{font-size:44px;display:inline-block;animation:nod 1s ease-in-out infinite}@keyframes br{50%{transform:scale(1.08)}}
 .rest b{display:block;font-size:24px;margin:10px 0;min-height:64px}.rbar{height:12px;border-radius:8px;background:#fff;border:2px solid #c8e6f7;overflow:hidden}.rbar i{display:block;height:100%;background:#9ad4f5}
 .rest small{display:block;margin-top:10px;color:#a07a9c;font-size:14px}.rest button{margin-top:14px;border:3px solid #5a3a5c;border-radius:16px;background:#fff1b3;padding:10px 20px;font-size:20px;box-shadow:0 4px 0 #c98aa8;color:#5a3a5c}.rest .lnk2{display:block;margin:14px auto 0;border:0;background:none;box-shadow:none;font-size:14px;color:#a07a9c;text-decoration:underline;padding:0}
+
+/* ===== C團 柔和繪本風（只改外觀，放在最後覆蓋前面的設定） */
+body.c{font-family:"LXGW WenKai TC","Yuanti TC","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:500;color:#5a3a5c;background:linear-gradient(180deg,#FFF8F2 0%,#FCEBF1 100%);background-attachment:fixed}
+body.c:before{opacity:.35}
+body.c p,body.c small,body.c span,body.c .note2,body.c .hint,body.c .rwh,body.c .rwc,body.c .foot,body.c .tip,body.c li,body.c .card small,body.c .lv span{font-weight:500}
+body.c .title,body.c h2,body.c h3,body.c b,body.c .st,body.c .nm,body.c .coin,body.c .lvl,body.c .btn,body.c .acts button,body.c #seepet,body.c .ob-go,body.c .rest button,body.c .rwm button,body.c .pop b{font-weight:700}
+body.c .title{font-weight:800;text-shadow:0 3px 0 #fff,0 6px 14px rgba(255,111,168,.25)}
+/* 主卡片：細框＋彌散陰影 */
+body.c .box,body.c .hud,body.c .card,body.c .lv,body.c .tgt,body.c .done,body.c .rwt,body.c .jarbig,body.c .rwh,body.c .cpn-next,body.c .hstat span,body.c .cpl,body.c .rwm>div,body.c .onbc{background-color:#fff;border:2px solid #F2DCE4;box-shadow:0 6px 18px rgba(180,110,140,.14)}
+body.c .rwt{border-style:dashed}body.c .lv.boss{background:#fffaf0;border-color:#f6dfa8}body.c .cpl{border-color:#f6dfa8}
+body.c .spc,body.c .dri,body.c .stk span,body.c .rwbtn button,body.c #sRw .tabs button,body.c .pad button,body.c .avs button,body.c .md button,body.c .ob-grid div{border-width:2px;border-color:#F2DCE4;box-shadow:0 4px 12px rgba(180,110,140,.12)}
+body.c .spc.ok{border-color:#ffc4dd}body.c .spc.rare{border-style:dashed}body.c .spc.rare.ok{border-color:#f6d27a}body.c .stk .gold.on{border-color:#f6d27a;box-shadow:0 0 12px rgba(255,200,48,.45)}
+body.c .dri.on{border-color:#ff9cc6;background:#fff0f6}body.c #sRw .tabs button[aria-pressed=true]{background:#ffa9cc;border-color:#ff9cc6;color:#fff}
+body.c .avs button[aria-pressed=true]{background:#fff6d6;border-color:#f6d27a}
+/* 按鈕：去掉厚黑框，改柔和陰影；主要按鈕粉色 */
+body.c .acts button,body.c #seepet,body.c .btn,body.c .rest button:not(.lnk2),body.c .rwm button,body.c .ob-nav button{border:2px solid #E9C6D5;box-shadow:0 4px 12px rgba(180,110,140,.18);color:#5a3a5c}
+body.c .acts button{background:#fff}body.c #home,body.c .btn,body.c .rwm .rwok,body.c #rgo{background:linear-gradient(180deg,#ffb8d4,#ff93bd);border-color:#ff93bd;color:#fff;text-shadow:0 1px 0 rgba(200,60,120,.35)}
+body.c #skip{background:#fff6fa}body.c .rwm .rwred{background:#eaf8ef;border-color:#bfe6cc}body.c .ob-go{border:2px solid #ff93bd;box-shadow:0 6px 16px rgba(255,111,168,.3)}
+body.c .foot button,body.c .lnk,body.c .top>button{border:2px solid #F2DCE4;box-shadow:0 3px 8px rgba(180,110,140,.12)}
+body.c .inp{border:2px solid #F2DCE4}body.c .aim{border:2px solid #F2DCE4;box-shadow:inset 0 2px 6px rgba(180,110,140,.12)}
+/* 遊戲區：圓弧地墊＋寵物腳下影子 */
+body.c .arena{isolation:isolate;border:2px solid #F2DCE4;box-shadow:0 6px 18px rgba(180,110,140,.14);background:linear-gradient(180deg,#fffaf6,#fdeef4)}
+body.c .arena:before{content:"";position:absolute;left:-12%;right:-12%;bottom:-58px;height:110px;border-radius:50%;z-index:-1;background:radial-gradient(ellipse at 50% 20%,#fff 0,#fde3ec 55%,#f8d2e0 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.8)}
+body.c .arena.bg1:before{background:radial-gradient(ellipse at 50% 20%,#fbe8ff 0,#e7c8f1 60%,#d6b0e8 100%)}
+body.c .arena.bg2:before{background:repeating-linear-gradient(90deg,rgba(255,120,150,.35) 0 14px,transparent 14px 28px),repeating-linear-gradient(0deg,rgba(255,120,150,.35) 0 14px,#fff 14px 28px)}
+body.c .arena.bg3:before{background:radial-gradient(ellipse at 50% 20%,#fff8e0 0,#ffe7b0 60%,#ffd88a 100%)}
+body.c .pet:after{content:"";position:absolute;left:50%;bottom:-.035em;width:.8em;height:.13em;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(150,80,110,.34),rgba(150,80,110,0) 70%);z-index:-1}
+body.c .pet.yum:after{opacity:.5}
+/* 頭飾＝右上角小貼紙（白底、微微歪） */
+.da.clip{background:#fff;border-radius:50%;padding:.1em;box-shadow:0 1px 4px rgba(150,80,110,.3);transform:translate(-50%,-50%) rotate(16deg)}
 </style></head><body><div class="wrap">
 
 <section id="sCode" hidden>
@@ -505,8 +536,8 @@ const myAcc=()=>{if(grp!='c'||!rw)return acc(lvOf(me.xp||0));const h=RW.hw[rw.eq
 const PPOS={'🐰':[.5,.33,.5,.62,1],'🐱':[.5,.22,.5,.6,1],'🐶':[.5,.18,.5,.56,1],'🐹':[.5,.2,.5,.58,1],'🐼':[.5,.16,.5,.58,1],'🐨':[.5,.14,.5,.55,1],
  '🐧':[.56,.18,.4,.45,.8],'🦄':[.62,.14,.47,.45,.8],'🐥':[.5,.1,.5,.29,.6],'🐻':[.5,.16,.5,.55,1],'🦊':[.5,.2,.5,.55,1],'🐸':[.5,.19,.5,.22,1]};
 const FACE=['🕶️'];
-function dress(av,a){if(!a)return av;const p=PPOS[av]||[.5,.15,.5,.55,1],f=FACE.includes(a),s=(f?.52:.42)*p[4],x=f?p[2]:p[0],y=f?p[3]:p[1]-s*.32;
- return`<span class="dress">${av}<span class="da" style="font-size:${s.toFixed(3)}em;left:${(x/s).toFixed(3)}em;top:${(y/s).toFixed(3)}em">${a}</span></span>`}
+function dress(av,a){if(!a)return av;const p=PPOS[av]||[.5,.15,.5,.55,1],f=FACE.includes(a),s=f?.52*p[4]:.3,x=f?p[2]:Math.min(.8,p[0]+.26),y=f?p[3]:Math.max(.17,p[1]+.02);
+ return`<span class="dress">${av}<span class="da${f?'':' clip'}" style="font-size:${s.toFixed(3)}em;left:${(x/s).toFixed(3)}em;top:${(y/s).toFixed(3)}em">${a}</span></span>`}
 function wearOf(p){try{const r=JSON.parse(localStorage.getItem(`tm-rw-${code}-${p.id}`)||'null');if(r&&r.v==2&&r.eq){const h=RW.hw[r.eq.hw];if(h&&h[0]=='🚫')return'';if(h&&h[0])return h[0]}}catch(e){}return acc(lvOf(p.xp||0))}
 const spiritCount=()=>Object.keys(RW.spirit).filter(e=>(rw.mon[e]||0)>=RW.monSec).length;
 const metric=t=>t=='lv'?lvOf(me.xp||0):t=='total'?rw.total:t=='hold'?rw.maxHold:t=='spirit'?spiritCount():t=='rest'?rw.rests:0;
@@ -625,6 +656,7 @@ api=async q=>({ok:true});
  $('av').style.cursor='pointer';$('av').title='點我換寵物';$('av').onclick=()=>pickPet(false);
  const tip=document.createElement('p');tip.className='note2';tip.textContent='（點左上角的寵物可以換一隻）';$('lvs').before(tip);
  if(S.av)levels();else pickPet(true)})();
+
 
 
 
