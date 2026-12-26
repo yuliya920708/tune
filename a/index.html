@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>走音怪獸大作戰</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Music&text=%F0%9D%84%9E%F0%9D%84%A2%E2%99%AD%E2%99%AF&display=block">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
 <style>
 :root{--ink:#131a3a;--y:#ffd53d;--g:#4fd18b;--r:#ff5a6a;--c:#3ee8ff;--p:#b66bff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}html{-webkit-text-size-adjust:100%}
@@ -66,7 +66,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}input
 .boom{position:absolute;left:50%;top:60px;transform:translateX(-50%);font-size:130px;animation:bm .7s ease-out forwards;pointer-events:none}@keyframes bm{from{transform:translateX(-50%) scale(.2)}60%{transform:translateX(-50%) scale(1.2)}to{transform:translateX(-50%) scale(1.4);opacity:0}}
 .tgt{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:18px;padding:8px 14px;margin:10px 0}
 .tgt .nm{font-size:44px;font-weight:900;line-height:1;min-width:96px;text-align:center}.tgt .nm small{display:block;font-size:13px;color:#5b6788;margin-top:3px}
-.tgt .nm .stf{display:block;margin:0 auto 2px}.tgt .nm .sol{display:block;font-size:24px}.tgt .nm em{display:block;font-style:normal;font-size:13px;color:#c2185b;margin-bottom:2px}
+.tgt .nm .stf{display:block;margin:0 auto 4px;height:auto}.tgt .nm .sol{display:block;font-size:24px}.tgt .nm em{display:block;font-style:normal;font-size:13px;color:#c2185b;margin-bottom:2px}
 .tgt .fg{flex:1;text-align:center;font-size:15px}.tgt .fg p{margin:2px 0 0}.tgt .tip{color:#a05a00;font-size:14px}.tgt .bars{color:#5b6788;font-size:13px;font-weight:600}
 .aim{position:relative;height:44px;border-radius:22px;background:#3a1020;border:3px solid #000;overflow:hidden;margin-top:6px}
 .aim .zy{position:absolute;left:20%;right:20%;top:0;bottom:0;background:#6b5a12}.aim .zg{position:absolute;left:38%;right:38%;top:0;bottom:0;background:#1f7a4a;box-shadow:0 0 16px #4fd18b inset}
@@ -345,16 +345,9 @@ const TBP={Bb2:1,C3:6,D3:4,Eb3:3,F3:1,G2:4,A2:2,B2:7,E3:2,'F#3':5,G3:4,A3:2,B3:4
 const CLF={C4:['111000',0,1],D4:['110000',0,1],E4:['100000',0,1],F4:['000000',0,1],G4:['000000',0,0,'全部放開'],A4:['000000',0,0,'左食指：A 鍵'],B4:['111111',1,1,'小指：E／B 鍵'],C5:['111111',1,1,'小指：F／C 鍵']};
 // 長笛：大拇指、左 1 2 3、右 1 2 3、右小指（降E鍵）
 const FLF={Bb4:'11001001',C5:'01000001',D5:'10111110',Eb5:'10111111',F5:'11111001'};
-/* 五線譜：譜號＋記譜音（全音符）。高音譜號 FL CL TP HN；低音譜號 TB TU */
+/* 五線譜：譜號＋記譜音的小圖，用 MuseScore 排版（檔案在 五線譜/，發布時放到 staff/）。g＝高音譜號 FL CL TP HN；f＝低音譜號 TB TU */
 const CLEF={FL:'g',CL:'g',TP:'g',HN:'g',TB:'f',TU:'f'};
-function staff(n){const m=n.match(/^([A-G])(#|b)?(\d)$/);if(!m)return'';const f=CLEF[me.ins]=='f',st=+m[3]*7+'CDEFGAB'.indexOf(m[1]),base=f?18:30,L=62,Y=k=>L-(k-base)*4,y=Y(st),x=80,ln=(a,b,yy,w)=>`<line x1="${a}" x2="${b}" y1="${yy}" y2="${yy}" stroke="#555" stroke-width="${w}"/>`;
- let s=`<svg class="stf" viewBox="0 0 120 96" width="112" height="90" role="img" aria-label="${f?'低音':'高音'}譜號 ${nameOf(n)}">`;
- for(let i=0;i<5;i++)s+=ln(4,116,L-i*8,1.2);
- s+=f?`<text x="6" y="47" font-size="34" font-family="Noto Music" fill="#333">𝄢</text>`:`<text x="4" y="62" font-size="40" font-family="Noto Music" fill="#333">𝄞</text>`;
- for(let k=base-2;k>=st;k-=2)s+=ln(x-11,x+11,Y(k),1.4);for(let k=base+10;k<=st;k+=2)s+=ln(x-11,x+11,Y(k),1.4);
- s+=`<ellipse cx="${x}" cy="${y}" rx="6.6" ry="4.5" fill="none" stroke="#222" stroke-width="2.4" transform="rotate(-18 ${x} ${y})"/>`;
- if(m[2])s+=`<text x="${x-19}" y="${y+5}" font-size="20" font-family="Noto Music" fill="#222">${m[2]=='b'?'♭':'♯'}</text>`;
- return s+'</svg>'}
+const staff=n=>`<img class="stf" src="${FIX?'../staff/':'staff/'}${CLEF[me.ins]||'g'}-${n.replace('#','s')}.svg" width="118" alt="${CLEF[me.ins]=='f'?'低音':'高音'}譜號 ${nameOf(n)}">`;
 const SOLF={C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
 const SMALL=[['👾','走音小怪'],['👻','飄飄鬼'],['🦠','噗噗菌'],['🐙','歪歪章魚'],['🦇','尖叫蝙蝠'],['🐌','拖拍蝸牛'],['🦂','刺刺蠍'],['🤖','破音機器人']];
 const BIG=[['👹','低音鬼'],['🦑','墨汁怪'],['🐊','亂咬鱷'],['🦖','咆哮暴龍'],['🧟','走調殭屍'],['👺','吵鬧天狗'],['🕷️','黏黏蜘蛛'],['🦈','鯊鯊怪']];
