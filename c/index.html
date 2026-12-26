@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>吹吹寵物屋</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Music&text=%F0%9D%84%9E%F0%9D%84%A2%E2%99%AD%E2%99%AF&display=block">
 <style>
 :root{--ink:#131a3a;--y:#ffd53d;--g:#4fd18b;--r:#ff5a6a;--c:#3ee8ff;--p:#b66bff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}html{-webkit-text-size-adjust:100%}
@@ -65,7 +65,8 @@ button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}input
 .dmg{position:absolute;font-size:26px;color:#fff;text-shadow:0 2px 0 #c2185b,0 0 8px #ff3d5a;animation:fl .7s ease-out forwards;pointer-events:none}@keyframes fl{to{transform:translateY(-50px) scale(1.3);opacity:0}}
 .boom{position:absolute;left:50%;top:60px;transform:translateX(-50%);font-size:130px;animation:bm .7s ease-out forwards;pointer-events:none}@keyframes bm{from{transform:translateX(-50%) scale(.2)}60%{transform:translateX(-50%) scale(1.2)}to{transform:translateX(-50%) scale(1.4);opacity:0}}
 .tgt{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:18px;padding:8px 14px;margin:10px 0}
-.tgt .nm{font-size:44px;font-weight:900;line-height:1;min-width:96px;text-align:center}.tgt .nm small{display:block;font-size:13px;color:#5b6788;margin-top:3px}.tgt .nm em{display:block;font-style:normal;font-size:13px;color:#c2185b;margin-bottom:2px}
+.tgt .nm{font-size:44px;font-weight:900;line-height:1;min-width:96px;text-align:center}.tgt .nm small{display:block;font-size:13px;color:#5b6788;margin-top:3px}
+.tgt .nm .stf{display:block;margin:0 auto 2px}.tgt .nm .sol{display:block;font-size:24px}.tgt .nm em{display:block;font-style:normal;font-size:13px;color:#c2185b;margin-bottom:2px}
 .tgt .fg{flex:1;text-align:center;font-size:15px}.tgt .fg p{margin:2px 0 0}.tgt .tip{color:#a05a00;font-size:14px}.tgt .bars{color:#5b6788;font-size:13px;font-weight:600}
 .aim{position:relative;height:44px;border-radius:22px;background:#3a1020;border:3px solid #000;overflow:hidden;margin-top:6px}
 .aim .zy{position:absolute;left:20%;right:20%;top:0;bottom:0;background:#6b5a12}.aim .zg{position:absolute;left:38%;right:38%;top:0;bottom:0;background:#1f7a4a;box-shadow:0 0 16px #4fd18b inset}
@@ -344,6 +345,16 @@ const TBP={Bb2:1,C3:6,D3:4,Eb3:3,F3:1,G2:4,A2:2,B2:7,E3:2,'F#3':5,G3:4,A3:2,B3:4
 const CLF={C4:['111000',0,1],D4:['110000',0,1],E4:['100000',0,1],F4:['000000',0,1],G4:['000000',0,0,'全部放開'],A4:['000000',0,0,'左食指：A 鍵'],B4:['111111',1,1,'小指：E／B 鍵'],C5:['111111',1,1,'小指：F／C 鍵']};
 // 長笛：大拇指、左 1 2 3、右 1 2 3、右小指（降E鍵）
 const FLF={Bb4:'11001001',C5:'01000001',D5:'10111110',Eb5:'10111111',F5:'11111001'};
+/* 五線譜：譜號＋記譜音（全音符）。高音譜號 FL CL TP HN；低音譜號 TB TU */
+const CLEF={FL:'g',CL:'g',TP:'g',HN:'g',TB:'f',TU:'f'};
+function staff(n){const m=n.match(/^([A-G])(#|b)?(\d)$/);if(!m)return'';const f=CLEF[me.ins]=='f',st=+m[3]*7+'CDEFGAB'.indexOf(m[1]),base=f?18:30,L=62,Y=k=>L-(k-base)*4,y=Y(st),x=80,ln=(a,b,yy,w)=>`<line x1="${a}" x2="${b}" y1="${yy}" y2="${yy}" stroke="#555" stroke-width="${w}"/>`;
+ let s=`<svg class="stf" viewBox="0 0 120 96" width="112" height="90" role="img" aria-label="${f?'低音':'高音'}譜號 ${nameOf(n)}">`;
+ for(let i=0;i<5;i++)s+=ln(4,116,L-i*8,1.2);
+ s+=f?`<text x="6" y="47" font-size="34" font-family="Noto Music" fill="#333">𝄢</text>`:`<text x="4" y="62" font-size="40" font-family="Noto Music" fill="#333">𝄞</text>`;
+ for(let k=base-2;k>=st;k-=2)s+=ln(x-11,x+11,Y(k),1.4);for(let k=base+10;k<=st;k+=2)s+=ln(x-11,x+11,Y(k),1.4);
+ s+=`<ellipse cx="${x}" cy="${y}" rx="6.6" ry="4.5" fill="none" stroke="#222" stroke-width="2.4" transform="rotate(-18 ${x} ${y})"/>`;
+ if(m[2])s+=`<text x="${x-19}" y="${y+5}" font-size="20" font-family="Noto Music" fill="#222">${m[2]=='b'?'♭':'♯'}</text>`;
+ return s+'</svg>'}
 const SOLF={C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
 const SMALL=[['👾','走音小怪'],['👻','飄飄鬼'],['🦠','噗噗菌'],['🐙','歪歪章魚'],['🦇','尖叫蝙蝠'],['🐌','拖拍蝸牛'],['🦂','刺刺蠍'],['🤖','破音機器人']];
 const BIG=[['👹','低音鬼'],['🦑','墨汁怪'],['🐊','亂咬鱷'],['🦖','咆哮暴龍'],['🧟','走調殭屍'],['👺','吵鬧天狗'],['🕷️','黏黏蜘蛛'],['🦈','鯊鯊怪']];
@@ -441,7 +452,7 @@ $('out').onclick=loadCover;
 // ===== 指法
 function fing(n){const k=me.ins;
  if(VALVE[k]){const f=VALVE[k][n];if(!f)return'';const t=VTIP[k]?.[n];return`<svg width="96" height="58" viewBox="0 0 96 58" role="img" aria-label="按鍵">${[...f].map((v,i)=>`<rect x="${6+i*30}" y="${v=='1'?16:4}" width="24" height="36" rx="8" fill="${v=='1'?'#131a3a':'#fff'}" stroke="#131a3a" stroke-width="2.5"/><text x="${18+i*30}" y="${v=='1'?40:28}" text-anchor="middle" font-size="15" font-weight="700" fill="${v=='1'?'#fff':'#131a3a'}">${i+1}</text>`).join('')}</svg><p>${f=='000'?'全部放開':'按 '+[...f].map((v,i)=>v=='1'?i+1:'').filter(Boolean).join(' ')}</p>${t?`<p class="tip">${t}</p>`:''}`}
- if(k=='TB'){const p=TBP[n];if(!p)return'';return`<svg width="170" height="40" viewBox="0 0 170 40" role="img" aria-label="第 ${p} 把位"><rect x="8" y="16" width="154" height="8" rx="4" fill="#dfe5f2"/>${[1,2,3,4,5,6,7].map(i=>`<circle cx="${8+(i-1)*25.6}" cy="20" r="${i==p?13:6}" fill="${i==p?'#131a3a':'#a9b8d4'}"/>${i==p?`<text x="${8+(i-1)*25.6}" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${i}</text>`:''}`).join('')}</svg><p>第 ${p} 把位</p>`}
+ if(k=='TB'){const p=TBP[n];if(!p)return'';return`<svg width="184" height="40" viewBox="-7 0 184 40" role="img" aria-label="第 ${p} 把位"><rect x="8" y="16" width="154" height="8" rx="4" fill="#dfe5f2"/>${[1,2,3,4,5,6,7].map(i=>`<circle cx="${8+(i-1)*25.6}" cy="20" r="${i==p?13:6}" fill="${i==p?'#131a3a':'#a9b8d4'}"/>${i==p?`<text x="${8+(i-1)*25.6}" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${i}</text>`:''}`).join('')}</svg><p>第 ${p} 把位</p>`}
  if(k=='CL'){const f=CLF[n];if(!f)return'';return`<svg width="62" height="150" viewBox="0 0 62 160" role="img" aria-label="手指"><rect x="4" y="4" width="12" height="20" rx="6" fill="${f[1]?'#f27a12':'#fff'}" stroke="#131a3a" stroke-width="2"/><circle cx="10" cy="38" r="8" fill="${f[2]?'#131a3a':'#fff'}" stroke="#131a3a" stroke-width="2.5"/>${[...f[0]].map((v,i)=>`<circle cx="40" cy="${14+i*24+(i>2?9:0)}" r="9" fill="${v=='1'?'#131a3a':'#fff'}" stroke="#131a3a" stroke-width="2.5"/>`).join('')}</svg><p>${f[1]?'按八度鍵':''}${f[1]&&f[3]?'、':''}${f[3]||''}</p>`}
  if(k=='FL'){const f=FLF[n];if(!f)return'';const X=[14,40,62,84,116,138,160,186],R=[8,9,9,9,9,9,9,7];
   return`<svg width="200" height="56" viewBox="0 0 200 56" role="img" aria-label="手指"><text x="14" y="52" font-size="11" text-anchor="middle" fill="#5b6788">拇指</text><text x="62" y="52" font-size="11" text-anchor="middle" fill="#5b6788">左手</text><text x="138" y="52" font-size="11" text-anchor="middle" fill="#5b6788">右手</text><text x="186" y="52" font-size="11" text-anchor="middle" fill="#5b6788">小指</text>${[...f].map((v,i)=>i==0||i==7?`<rect x="${X[i]-7}" y="${i==0?16:10}" width="14" height="${i==0?20:26}" rx="6" fill="${v=='1'?'#131a3a':'#fff'}" stroke="#131a3a" stroke-width="2.5"/>`:`<circle cx="${X[i]}" cy="24" r="${R[i]}" fill="${v=='1'?'#131a3a':'#fff'}" stroke="#131a3a" stroke-width="2.5"/>`).join('')}</svg>`}
@@ -456,7 +467,7 @@ async function loadNote(){const it=list[idx];passed=true;
  const pet=$('pet');pet.className='pet';pet.innerHTML=dress(me.av||'🐰',myAcc());if(grp=='c'&&rw)jar();$('cb').textContent=combo>=2?`🔥×${combo}`:'';
  const mon=$('mon');mon.className='mon'+(it.boss?' big':'');mon.textContent=it.e;mon.style.fontSize='';$('arena').classList.toggle('bossa',it.boss);
  $('mname').textContent=(it.boss?'👑 ':'')+it.mn;$('hp').style.width='100%';$('hp').parentNode.classList.remove('heal');
- $('nm').innerHTML=`${it.boss?`<em>${T[grp].bossLabel}</em>`:''}${lab(it.n)}<small>${nameOf(it.n)}</small>`;
+ $('nm').innerHTML=`${it.boss?`<em>${T[grp].bossLabel}</em>`:''}${staff(it.n)}<b class="sol">${lab(it.n)}</b><small>${nameOf(it.n)}</small>`;
  $('fg').innerHTML=fing(it.n)+(it.bars?`<p class="bars">曲子第 ${it.bars.join('、')}… 小節</p>`:'');
  $('skip').style.display='none';tgt=midiOf(it.n)+INS[me.ins].tr;held=0;sound=0;rwRun=0;pLoad(tgt);if(tgt<PLOW)pLoad(tgt+12);if(tgt+12<57)pLoad(tgt+24);streak=0;bestS=0;offT=0;healSaid=false;hist=[];quiet=9;goal=it.boss?C.boss:C.hold;tFirst=null;upd(null,0);
  if(it.boss){await pop(T[grp].bossIn(C.boss),1800,'warn');if($('sPlay').hidden)return}
