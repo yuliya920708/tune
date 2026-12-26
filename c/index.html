@@ -239,7 +239,7 @@ body.c .arena.bg3:before{background:radial-gradient(ellipse at 50% 20%,#fff8e0 0
 body.c .pet:after{content:"";position:absolute;left:50%;bottom:-.035em;width:.8em;height:.13em;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(150,80,110,.34),rgba(150,80,110,0) 70%);z-index:-1}
 body.c .pet.yum:after{opacity:.5}
 /* 頭飾＝右上角小貼紙（白底、微微歪） */
-.da.clip{filter:drop-shadow(0 1px 1px rgba(120,60,90,.25));transform:translate(-50%,-50%) rotate(16deg)}/* 去背：不要白底圓貼紙 */
+.da.fix{filter:drop-shadow(0 1px 1px rgba(120,60,90,.25))}.da.clip{filter:drop-shadow(0 1px 1px rgba(120,60,90,.25));transform:translate(-50%,-50%) rotate(16deg)}/* 去背：不要白底圓貼紙 */
 </style></head><body class="c"><div class="wrap">
 
 <section id="sCode" hidden>
@@ -598,10 +598,13 @@ const fmt=s=>s<60?Math.ceil(s)+' 秒':Math.floor(s/60)+' 分'+(Math.floor(s%60)?
 const rwKey=()=>`tm-rw-${code}-${me.id}`;
 const myAcc=()=>{if(grp!='c'||!rw)return acc(lvOf(me.xp||0));const h=RW.hw[rw.eq.hw]||RW.hw[0];return h[0]=='🚫'?'':h[0]||acc(lvOf(me.xp||0))};
 // 每隻寵物的頭頂／眼睛位置（以 emoji 大小為 1）：[頭頂 x, 頭頂 y, 眼睛 x, 眼睛 y, 飾品縮放]
-const PPOS={'🐰':[.5,.33,.5,.62,1],'🐱':[.5,.22,.5,.6,1],'🐶':[.5,.18,.5,.56,1],'🐹':[.5,.2,.5,.58,1],'🐼':[.5,.16,.5,.58,1],'🐨':[.5,.14,.5,.45,1],
- '🐧':[.56,.18,.4,.45,.8],'🦄':[.62,.14,.47,.45,.8],'🐥':[.5,.1,.5,.29,.6],'🐻':[.5,.16,.5,.55,1],'🦊':[.5,.2,.5,.55,1],'🐸':[.5,.19,.5,.22,1]};
+const PPOS={'🐰':[.5,.33,.5,.63,1],'🐱':[.5,.22,.5,.56,1],'🐶':[.5,.18,.5,.56,1],'🐹':[.5,.2,.5,.55,1],'🐼':[.5,.16,.5,.57,1],'🐨':[.5,.14,.5,.48,1],
+ '🐧':[.56,.18,.4,.45,.8],'🦄':[.62,.14,.47,.45,.8],'🐥':[.5,.1,.5,.29,.571],'🐻':[.5,.16,.5,.52,1],'🦊':[.5,.2,.5,.53,1],'🐸':[.5,.19,.5,.22,1]};
 const FACE=['🕶️'];
-function dress(av,a){if(!a)return av;const p=PPOS[av]||[.5,.15,.5,.55,1],f=FACE.includes(a),s=f?.52*p[4]:.3,x=f?p[2]:Math.min(.8,p[0]+.26),y=f?p[3]:Math.max(.17,p[1]+.02);
+/* 個別寵物＋飾品的特別位置 [x, y, 大小]，擺正不歪：小雞的皇冠、帽子戴頭頂正上方，蝴蝶結、櫻花在脖子 */
+const POV={'🐥':{'👑':[.5,0,.36],'🎩':[.5,-.02,.38],'🎀':[.5,.48,.28],'🌸':[.5,.48,.26]}};
+function dress(av,a){if(!a)return av;const o=POV[av]&&POV[av][a];if(o)return`<span class="dress">${av}<span class="da fix" style="font-size:${o[2]}em;left:${(o[0]/o[2]).toFixed(3)}em;top:${(o[1]/o[2]).toFixed(3)}em">${a}</span></span>`;
+ const p=PPOS[av]||[.5,.15,.5,.55,1],f=FACE.includes(a),s=f?.7*p[4]:.3,x=f?p[2]:Math.min(.8,p[0]+.26),y=f?p[3]:Math.max(.17,p[1]+.02);
  return`<span class="dress">${av}<span class="da${f?'':' clip'}" style="font-size:${s.toFixed(3)}em;left:${(x/s).toFixed(3)}em;top:${(y/s).toFixed(3)}em">${a}</span></span>`}
 function wearOf(p){try{const r=JSON.parse(localStorage.getItem(`tm-rw-${code}-${p.id}`)||'null');if(r&&r.v==2&&r.eq){const h=RW.hw[r.eq.hw];if(h&&h[0]=='🚫')return'';if(h&&h[0])return h[0]}}catch(e){}return acc(lvOf(p.xp||0))}
 const spiritCount=()=>Object.keys(RW.spirit).filter(e=>(rw.mon[e]||0)>=RW.monSec).length;
