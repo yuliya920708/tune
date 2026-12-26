@@ -422,6 +422,12 @@ $('back').onclick=()=>{passed=true;tgt=null;if(rw)rwSave();if(res.length||secBlo
 $('again').onclick=()=>begin(lvl,MODES.indexOf(mode));$('home').onclick=levels;
 // ===== 音效（只在擊倒後播，不干擾判斷）
 function sfx(t){if(!ac)return;const n=ac.currentTime,g=ac.createGain();g.connect(ac.destination);
+ if(grp=='c'){// C團：「啵」一聲＋叮咚，用柔和的正弦波，不用雜訊
+  const tone=(f1,f2,d,len,v,type)=>{const o=ac.createOscillator(),gg=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,n+d);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d+len*.6);
+   gg.gain.setValueAtTime(.0001,n+d);gg.gain.exponentialRampToValueAtTime(v,n+d+.015);gg.gain.exponentialRampToValueAtTime(.0001,n+d+len);o.connect(gg).connect(g);o.start(n+d);o.stop(n+d+len+.05)};
+  if(t=='boom'){tone(330,880,0,.16,.35);tone(1319,0,.12,.35,.12,'triangle');tone(1760,0,.22,.45,.1,'triangle')}
+  else if(t=='coin'){tone(1568,0,0,.25,.09,'triangle');tone(2093,0,.08,.35,.08,'triangle')}
+  else [523,659,784,1047].forEach((f,i)=>tone(f,0,i*.12,.45,.12,'triangle'));return}
  if(t=='boom'){const b=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;
   const s=ac.createBufferSource(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(1800,n);f.frequency.exponentialRampToValueAtTime(120,n+.5);s.buffer=b;g.gain.value=.6;s.connect(f).connect(g);s.start(n)}
  else{const seq=t=='coin'?[[988,0],[1319,.08]]:[[523,0],[659,.12],[784,.24],[1047,.36]];
@@ -599,6 +605,7 @@ api=async q=>({ok:true});
  $('av').style.cursor='pointer';$('av').title='點我換寵物';$('av').onclick=()=>pickPet(false);
  const tip=document.createElement('p');tip.className='note2';tip.textContent='（點左上角的寵物可以換一隻）';$('lvs').before(tip);
  if(S.av)levels();else pickPet(true)})();
+
 
 
 </script></body></html>
