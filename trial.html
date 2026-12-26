@@ -118,6 +118,14 @@ body.c .pop{background:rgba(255,240,248,.75)}body.c .pop b{color:#ff6fa8;text-sh
 body.c .done{background:#fff;border-color:#ffb3d1}body.c .done h2{color:#ff6fa8}body.c .done li{background:#fff3f8}body.c .done li em{color:#f0a000}body.c .done li s{color:#ead2de}
 body.c .err{background:#ffe0e6;color:#a0203a}
 
+/* ===== 寵物穿戴、寵物屋 */
+.dress{position:relative;display:inline-block;line-height:1}.da{position:absolute;transform:translate(-50%,-50%);line-height:1;pointer-events:none;white-space:nowrap}
+#seepet{display:none}body.c #seepet{display:block;width:100%;margin-top:12px;border:3px solid #5a3a5c;border-radius:16px;background:#ffe3ef;padding:10px;font-size:18px;box-shadow:0 5px 0 #c98aa8;color:#5a3a5c}
+body.c .hud .av{cursor:pointer}
+.arena.house{height:230px}.arena.house .pet{font-size:110px;cursor:pointer}.arena.house .pal{font-size:46px;left:calc(50% - 120px)}
+.bub{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;border:2px solid #ffb3d1;border-radius:14px;padding:4px 12px;font-size:15px;white-space:nowrap;opacity:0;transition:opacity .2s;z-index:3;color:#5a3a5c}.bub.on{opacity:1}
+.hname{text-align:center;font-size:20px;font-weight:700;margin-top:8px;color:#5a3a5c}
+.hstat{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px}.hstat span{background:#fff;border-radius:12px;padding:6px;font-size:13px;text-align:center;color:#a07a9c}.hstat b{display:block;font-size:18px;color:#ff5c9a}
 /* ===== 新手導覽（C團） */
 #howto{display:none}body.c #howto{display:inline-block}
 .onb{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:70;padding:14px;background:linear-gradient(180deg,rgba(255,227,241,.96),rgba(227,244,255,.96))}
@@ -200,7 +208,7 @@ body.c .arena.bg3{background:linear-gradient(180deg,rgba(255,200,48,.35),transpa
 
 <section id="sLv" hidden>
 <div class="hud"><div class="av" id="av"></div><div class="nm"><b id="hn"></b><div><i id="xpb"></i></div></div><div class="coin" id="hc"></div></div>
-<div id="rwbar"><div class="rwt" id="rwt"></div><div class="rwbtn"><button data-t="sp">📖<br>圖鑑</button><button data-t="jar">🫙<br>星星瓶</button><button data-t="dr">👗<br>裝扮</button><button data-t="cp">🎟️<br>兌換券</button></div></div>
+<div id="rwbar"><div class="rwt" id="rwt"></div><div class="rwbtn"><button data-t="sp">📖<br>圖鑑</button><button data-t="jar">🫙<br>星星瓶</button><button data-t="dr">🏠<br>寵物屋</button><button data-t="cp">🎟️<br>兌換券</button></div></div>
 <div id="lvs"></div>
 <p class="note2" id="lvtip"></p>
 <div class="foot"><button id="out">回封面</button><button id="howto">❔ 怎麼玩</button></div>
@@ -208,7 +216,7 @@ body.c .arena.bg3{background:linear-gradient(180deg,rgba(255,200,48,.35),transpa
 
 <section id="sRw" hidden>
 <div class="top"><button id="rwback" aria-label="回去">←</button><div class="pg">我的寶物屋</div></div>
-<div class="tabs" id="rwtabs"><button data-t="sp">📖 圖鑑</button><button data-t="jar">🫙 星星瓶</button><button data-t="dr">👗 裝扮</button><button data-t="cp">🎟️ 兌換券</button></div>
+<div class="tabs" id="rwtabs"><button data-t="sp">📖 圖鑑</button><button data-t="jar">🫙 星星瓶</button><button data-t="dr">🏠 寵物屋</button><button data-t="cp">🎟️ 兌換券</button></div>
 <div id="rwbody"></div>
 </section>
 
@@ -229,7 +237,7 @@ body.c .arena.bg3{background:linear-gradient(180deg,rgba(255,200,48,.35),transpa
 </section>
 
 <section id="sDone" hidden><div class="done"><h2 id="dh"></h2><p class="got" id="dg"></p><ul id="dl"></ul>
-<div class="acts"><button id="again">再打一次</button><button id="home" style="background:var(--y)">回基地</button></div></div></section>
+<div class="acts"><button id="again">再打一次</button><button id="home" style="background:var(--y)">回基地</button></div><button id="seepet">🏠 去寵物屋看看我的寵物</button></div></section>
 </div>
 <div class="pop" id="pop"><div id="popc"></div></div><div class="sync" id="sync"></div>
 <div class="onb" id="onb"><div class="onbc"><div class="onbtrack" id="onbtrack">
@@ -320,7 +328,7 @@ $('cgo').onclick=async()=>{const c=$('code').value.trim();if(!c)return;$('cmsg')
 async function loadCover(){try{const r=await api({a:'roster',code});if(!r.ok){localStorage.removeItem('tm-code');code='';show('sCode');return}cover(r)}catch(e){if(players.length)show('sCover');else{$('cmsg').textContent='連不上，請檢查網路';show('sCode')}}}
 function cover(r){grp=r.g;localStorage.setItem('tm-code',code);C=CFG[grp];players=r.players;theme();$('ctitle').innerHTML=`${T[grp].title}<small>${C.t}　${T[grp].sub}</small>`;$('cpick').textContent=T[grp].pick;
  const L=grp=='c'?players.slice():players.slice().sort((a,b)=>(b.xp||0)-(a.xp||0));
- $('roster').innerHTML=L.map((p,i)=>{const xp=p.xp||0,rk=grp=='c'?'':xp>0?['🥇','🥈','🥉'][i]||'':'';return`<button class="card${grp!='c'&&i==0&&xp>0?' first':''}${p.pin?'':' new'}" data-id="${p.id}">${rk?`<span class="rk">${rk}</span>`:''}<span class="av">${p.av||'❔'}${p.av&&acc(lvOf(xp))?`<sup>${acc(lvOf(xp))}</sup>`:''}</span><b>${esc(p.n)}</b><small>${INS[p.ins]?.n||''}</small><span class="lvl">${grp=='c'?(xp>0?'🌱 ':'🥚 ')+'Lv.'+lvOf(xp):'Lv.'+lvOf(xp)}</span><div class="xpb"><i style="width:${(xp%200)/2}%"></i></div></button>`}).join('');
+ $('roster').innerHTML=L.map((p,i)=>{const xp=p.xp||0,rk=grp=='c'?'':xp>0?['🥇','🥈','🥉'][i]||'':'';return`<button class="card${grp!='c'&&i==0&&xp>0?' first':''}${p.pin?'':' new'}" data-id="${p.id}">${rk?`<span class="rk">${rk}</span>`:''}<span class="av">${p.av?dress(p.av,grp=='c'?wearOf(p):''):'❔'}</span><b>${esc(p.n)}</b><small>${INS[p.ins]?.n||''}</small><span class="lvl">${grp=='c'?(xp>0?'🌱 ':'🥚 ')+'Lv.'+lvOf(xp):'Lv.'+lvOf(xp)}</span><div class="xpb"><i style="width:${(xp%200)/2}%"></i></div></button>`}).join('');
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>pinStart(players.find(p=>p.id==b.dataset.id)));show('sCover');flush();onbMaybe()}
 function theme(){document.body.className=grp;$('ref').textContent=T[grp].ref;$('skip').textContent=T[grp].skip;$('again').textContent=T[grp].again;$('home').textContent=T[grp].home;document.title=T[grp].title}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -350,7 +358,7 @@ $('pback').onclick=()=>show('sCover');
 // ===== 選關
 let lvl,mode,list,idx,res,combo=0,earned=0,GREEN=20;
 const best=(l,i)=>me.prog[l+'-'+MODES[i].k]||0;
-function levels(){if(grp=='c')rwEnsure();const xp=me.xp||0;$('av').textContent=me.av||'❔';$('hn').textContent=`${me.n}　Lv.${lvOf(xp)}`;$('xpb').style.width=(xp%200)/2+'%';$('hc').textContent=T[grp].cur+' '+xp;$('av').innerHTML=(me.av||'❔')+(myAcc()?`<sup style="font-size:18px">${myAcc()}</sup>`:'');
+function levels(){if(grp=='c')rwEnsure();const xp=me.xp||0;$('av').textContent=me.av||'❔';$('hn').textContent=`${me.n}　Lv.${lvOf(xp)}`;$('xpb').style.width=(xp%200)/2+'%';$('hc').textContent=T[grp].cur+' '+xp;$('av').innerHTML=me.av?dress(me.av,myAcc()):'❔';
  const L=LV[grp+'-'+me.ins]||[];$('lvs').innerHTML='';
  if(!L.length)$('lvs').innerHTML=`<div class="lv"><div class="ic">🥁</div><div><b>你的關卡準備中</b><span>${esc(me.n)} 的節奏訓練關卡正在做，敬請期待！</span></div></div>`;
  L.forEach(l=>{const d=document.createElement('div');d.className='lv'+(l.boss&&l.m=='b'?' boss':'');d.innerHTML=`<div class="ic">${l.ic}</div><div><b>${l.t}</b><span>${l.d}</span><div class="md"></div></div>`;
@@ -373,7 +381,7 @@ function begin(L,mi){const off=grp=='c'?Math.floor(Math.random()*TREATS.length):
 let tgt=null,streak=0,bestS=0,offT=0,healSaid=false,held,sound,t0,tFirst,last,refUntil=0,passed=true,hist=[],needle=0,quiet=0,goal=4,dmgT=0,sayT=0,secPlay=0,secBlow=0;
 async function loadNote(){const it=list[idx];passed=true;
  $('prog').textContent=`${lvl.t.split('　')[1]}・${T[grp].modes[MODES.indexOf(mode)]}　${idx+1} / ${list.length}`;$('pc').textContent=T[grp].cur+' '+((me.xp||0)+earned);
- const pet=$('pet');pet.className='pet';pet.innerHTML=(me.av||'🐰')+(myAcc()?`<sup>${myAcc()}</sup>`:'');if(grp=='c'&&rw)jar();$('cb').textContent=combo>=2?`🔥×${combo}`:'';
+ const pet=$('pet');pet.className='pet';pet.innerHTML=dress(me.av||'🐰',myAcc());if(grp=='c'&&rw)jar();$('cb').textContent=combo>=2?`🔥×${combo}`:'';
  const mon=$('mon');mon.className='mon'+(it.boss?' big':'');mon.textContent=it.e;mon.style.fontSize='';$('arena').classList.toggle('bossa',it.boss);
  $('mname').textContent=(it.boss?'👑 ':'')+it.mn;$('hp').style.width='100%';$('hp').parentNode.classList.remove('heal');
  $('nm').innerHTML=`${it.boss?`<em>${T[grp].bossLabel}</em>`:''}${lab(it.n)}<small>${nameOf(it.n)}</small>`;
@@ -415,7 +423,7 @@ async function finish(){passed=true;tgt=null;const before=lvOf(me.xp||0),done=re
  $('dl').innerHTML=list.map((it,i)=>{const r=res.find(x=>x.i==i);return`<li class="${r?'':'sk'}"><b>${it.e}</b>${lab(it.n)}<br><em>${r?'★'.repeat(r.s)+'<s>'+'★'.repeat(3-r.s)+'</s>':T[grp].skipped}</em></li>`}).join('');
  if(grp=='c'&&rw){rwSave();$('dg').innerHTML+=`<br><span style="font-size:17px">🫧 這次穩穩吹了 <b>${Math.round(rwLv)} 秒</b>｜☀️ 今天 ${Math.floor(rw.today)} / ${RW.daily} 秒</span>${rw.got?'<br><span style="font-size:17px;color:#2f9e5f">✅ 今天的練習完成了！可以跟爸爸媽媽說喔</span>':''}`}
  show('sDone');if(first&&mi<2)await pop(`<b>🔓 ${T[grp].modes[mi+1]}模式解鎖！</b><span>綠色範圍變成 ±${C.g[mi+1]}，${T[grp].cur} ×${MODES[mi+1].x}</span>`,2200);
- if(lvOf(me.xp)>before){sfx('lvup');await pop(`<b>${T[grp].lvup}</b><span>${grp=='c'?me.av+(acc(lvOf(me.xp))?' 戴上了 '+acc(lvOf(me.xp)):'')+'<br>':''}${esc(me.n)} 升到 Lv.${lvOf(me.xp)}</span>`,2200)}
+ if(lvOf(me.xp)>before){sfx('lvup');await pop(`<b>${T[grp].lvup}</b><span>${grp=='c'?dress(me.av,myAcc())+(acc(lvOf(me.xp))?'<br>拿到新飾品 '+acc(lvOf(me.xp))+'<br><small style="font-size:15px;letter-spacing:0;display:inline">（到 🏠 寵物屋 可以換）</small>':'')+'<br>':''}${esc(me.n)} 升到 Lv.${lvOf(me.xp)}</span>`,2200)}
  if(grp=='c'&&rw)await showPend()}
 $('skip').onclick=()=>{if(!passed){passed=true;combo=0;next()}};
 $('back').onclick=()=>{passed=true;tgt=null;if(rw)rwSave();if(res.length||secBlow>3){me.xp=(me.xp||0)+earned;record('中途離開')}levels()};
@@ -480,7 +488,7 @@ const RW={daily:60,monSec:15,rareDays:3,goldEvery:7,coupon:600,rareP:.15,
  rare:[['🥞','魔法鬆餅'],['🍧','星星剉冰']],
  stk:[['🎀','音符緞帶'],['🧋','珍珠奶茶'],['🌟','發光星星'],['🐱','小貓咪'],['🌸','花花'],['🍓','草莓'],['🦋','蝴蝶'],['🧸','小熊'],['🎵','小音符'],['🌈','彩虹']],
  gold:[['👑','金邊皇冠'],['💎','金邊鑽石'],['🦄','金邊獨角獸']],
- hw:[['','跟著等級換','',0],['🎀','粉紅蝴蝶結','total',60],['🍓','草莓髮夾','total',300],['👑','音樂皇冠','total',900]],
+ hw:[['','自動（最新的）','',0],['🚫','不戴','',0],['🎀','蝴蝶結','lv',2],['🎩','紳士帽','lv',3],['🕶️','酷酷墨鏡','lv',4],['🌸','小花','lv',5],['👑','小皇冠','lv',6],['🌈','彩虹','lv',7],['✨','閃亮亮','lv',8],['🍒','櫻桃髮夾','total',60],['🍓','草莓髮夾','total',300],['🌟','星星髮夾','total',900]],
  fx:[['🫧','泡泡','',0],['💕','愛心泡泡','hold',4],['🌸','櫻花瓣','hold',6],['🌈','彩虹音符','hold',8]],
  bg:[['🏠','寵物小屋','',0],['🌌','粉紅星空房','spirit',2],['🧺','草地野餐墊','spirit',5],['🍭','糖果音樂廳','spirit',8]],
  pal:[['','不帶','',0],['🐹','打拍子小倉鼠','rest',10],['🐱','加油小灰貓','rest',20]]};
@@ -492,13 +500,20 @@ const today=()=>{const d=new Date();return`${d.getFullYear()}-${p2(d.getMonth()+
 const dstr=(t,hm)=>{const d=new Date(t);return`${d.getFullYear()}/${p2(d.getMonth()+1)}/${p2(d.getDate())}`+(hm?` ${p2(d.getHours())}:${p2(d.getMinutes())}`:'')};
 const fmt=s=>s<60?Math.ceil(s)+' 秒':Math.floor(s/60)+' 分'+(Math.floor(s%60)?' '+Math.floor(s%60)+' 秒':'鐘');
 const rwKey=()=>`tm-rw-${code}-${me.id}`;
-const myAcc=()=>grp=='c'&&rw&&rw.eq.hw?RW.hw[rw.eq.hw][0]:acc(lvOf(me.xp||0));
+const myAcc=()=>{if(grp!='c'||!rw)return acc(lvOf(me.xp||0));const h=RW.hw[rw.eq.hw]||RW.hw[0];return h[0]=='🚫'?'':h[0]||acc(lvOf(me.xp||0))};
+// 每隻寵物的頭頂／眼睛位置（以 emoji 大小為 1）：[頭頂 x, 頭頂 y, 眼睛 x, 眼睛 y, 飾品縮放]
+const PPOS={'🐰':[.5,.33,.5,.62,1],'🐱':[.5,.22,.5,.6,1],'🐶':[.5,.18,.5,.56,1],'🐹':[.5,.2,.5,.58,1],'🐼':[.5,.16,.5,.58,1],'🐨':[.5,.14,.5,.55,1],
+ '🐧':[.56,.18,.4,.45,.8],'🦄':[.62,.14,.47,.45,.8],'🐥':[.5,.1,.5,.29,.6],'🐻':[.5,.16,.5,.55,1],'🦊':[.5,.2,.5,.55,1],'🐸':[.5,.19,.5,.22,1]};
+const FACE=['🕶️'];
+function dress(av,a){if(!a)return av;const p=PPOS[av]||[.5,.15,.5,.55,1],f=FACE.includes(a),s=(f?.52:.42)*p[4],x=f?p[2]:p[0],y=f?p[3]:p[1]-s*.32;
+ return`<span class="dress">${av}<span class="da" style="font-size:${s.toFixed(3)}em;left:${(x/s).toFixed(3)}em;top:${(y/s).toFixed(3)}em">${a}</span></span>`}
+function wearOf(p){try{const r=JSON.parse(localStorage.getItem(`tm-rw-${code}-${p.id}`)||'null');if(r&&r.v==2&&r.eq){const h=RW.hw[r.eq.hw];if(h&&h[0]=='🚫')return'';if(h&&h[0])return h[0]}}catch(e){}return acc(lvOf(p.xp||0))}
 const spiritCount=()=>Object.keys(RW.spirit).filter(e=>(rw.mon[e]||0)>=RW.monSec).length;
-const metric=t=>t=='total'?rw.total:t=='hold'?rw.maxHold:t=='spirit'?spiritCount():t=='rest'?rw.rests:0;
+const metric=t=>t=='lv'?lvOf(me.xp||0):t=='total'?rw.total:t=='hold'?rw.maxHold:t=='spirit'?spiritCount():t=='rest'?rw.rests:0;
 const isOpen=it=>!it[2]||metric(it[2])>=it[3];
-const condTxt=(t,n)=>t=='total'?`累積吹 ${fmt(n)}`:t=='hold'?`一口氣穩穩吹 ${n} 秒`:t=='spirit'?`收集 ${n} 隻精靈`:`乖乖休息 ${n} 次`;
+const condTxt=(t,n)=>t=='lv'?`升到 Lv.${n}`:t=='total'?`累積吹 ${fmt(n)}`:t=='hold'?`一口氣穩穩吹 ${n} 秒`:t=='spirit'?`收集 ${n} 隻精靈`:`乖乖休息 ${n} 次`;
 const ALLIT=()=>[...RW.hw,...RW.fx,...RW.bg,...RW.pal];
-function rwEnsure(){const k=rwKey();if(!rw||rw._k!=k){rw=Object.assign({total:0,today:0,day:'',got:false,maxHold:0,days:0,stamps:0,rests:0,mon:{},stk:{},eq:{hw:0,fx:0,bg:0,pal:0},cpn:[],pend:[],seen:[]},JSON.parse(localStorage.getItem(k)||'{}'));rw._k=k}rwDay()}
+function rwEnsure(){const k=rwKey();if(!rw||rw._k!=k){rw=Object.assign({total:0,today:0,day:'',got:false,maxHold:0,days:0,stamps:0,rests:0,mon:{},stk:{},eq:{hw:0,fx:0,bg:0,pal:0},cpn:[],pend:[],seen:[]},JSON.parse(localStorage.getItem(k)||'{}'));rw._k=k;if(rw.v!=2){rw.eq.hw=0;rw.v=2}}rwDay()}
 function rwSave(){if(rw)try{localStorage.setItem(rw._k,JSON.stringify(rw))}catch(e){}}
 function rwDay(){const d=today();if(rw.day!=d){rw.day=d;rw.today=0;rw.got=false}}
 function rwPrep(){$('arena').className='arena'+(rw.eq.bg?' bg'+rw.eq.bg:'');$('pal').textContent=rw.eq.pal?RW.pal[rw.eq.pal][0]:'';
@@ -528,13 +543,13 @@ function showCoupon(n){const c=rw.cpn.find(x=>x.n==n);if(!c)return Promise.resol
  if(red)red.onclick=()=>{if(!red.dataset.s){red.dataset.s=1;red.textContent='真的給助教看過了嗎？再按一次';return}c.red=Date.now();rwSave();m.style.display='none';r()};
  $('rwmc').querySelector('.rwok').onclick=()=>{m.style.display='none';r()}})}
 async function showPend(){if(pendBusy||!rw)return;pendBusy=true;
- for(const it of ALLIT())if(it[2]&&isOpen(it)&&!rw.seen.includes(it[1])){rw.seen.push(it[1]);rw.pend.push({k:'it',it:it[1]})}rwSave();
+ for(const it of ALLIT())if(it[2]&&it[2]!='lv'&&isOpen(it)&&!rw.seen.includes(it[1])){rw.seen.push(it[1]);rw.pend.push({k:'it',it:it[1]})}rwSave();
  while(rw.pend.length){const p=rw.pend.shift();rwSave();const nm=e=>([...RW.stk,...RW.gold].find(x=>x[0]==e)||[])[1]||'';
   if(p.k=='sp'){const s=RW.spirit[p.e];await modal(`<div class="big">${p.e}</div><b>點心精靈醒來了！</b><p class="nm2">${s[0]}</p><p class="q">「${s[1]}」</p><p class="rwc">放進 📖 圖鑑囉</p>`)}
   else if(p.k=='day')await modal(`<div class="big">☀️</div><b>今天的小太陽裝滿了！</b><p>抽到一張貼紙：</p><div class="big">${p.s}</div><p class="nm2">${nm(p.s)}</p><p>印章本蓋了第 ${p.n} 個 💮</p>`,'收進貼紙冊')
   else if(p.k=='gold')await modal(`<div class="big">✨${p.s}✨</div><b>集滿 ${RW.goldEvery} 個印章！</b><p class="nm2">閃亮${nm(p.s)}貼紙</p><p>謝謝你這麼認真練習 💕</p>`,'收進貼紙冊')
   else if(p.k=='cpn'){await modal(`<div class="big">🎟️</div><b>得到實體兌換券！</b><p>累積吹滿 ${p.n*RW.coupon/60} 分鐘長音了，好厲害！</p>`,'打開兌換券');await showCoupon(p.n)}
-  else if(p.k=='it'){const it=ALLIT().find(x=>x[1]==p.it);await modal(`<div class="big">${it[0]}</div><b>解鎖新裝扮！</b><p class="nm2">${it[1]}</p><p class="rwc">到「👗 裝扮」換上它</p>`)}}
+  else if(p.k=='it'){const it=ALLIT().find(x=>x[1]==p.it);await modal(`<div class="big">${it[0]}</div><b>解鎖新裝扮！</b><p class="nm2">${it[1]}</p><p class="rwc">到「🏠 寵物屋」換上它</p>`)}}
  pendBusy=false;if(!$('sLv').hidden)rwBar()}
 function rwBar(){const t=Math.floor(rw.today);
  $('rwt').innerHTML=rw.got?`✅ <b>今天的練習完成了！</b><br><small>今天穩穩吹了 ${t} 秒長音，明天再來抽貼紙 😊</small>`:`📣 今天的任務：穩穩吹滿 <b>${RW.daily} 秒</b>長音 ☀️<div class="tb"><i style="width:${Math.min(100,rw.today/RW.daily*100)}%"></i></div><small>今天 ${t} / ${RW.daily} 秒・裝滿就能抽貼紙</small>`;
@@ -550,11 +565,13 @@ const TABS={
   <h3>💮 印章本</h3><div class="stp">${Array.from({length:RW.goldEvery},(_,i)=>`<span class="${i<on?'on':''}">${i<on?'💮':i+1}</span>`).join('')}</div>
   <p class="rwc">每天完成任務蓋 1 個章，集滿 ${RW.goldEvery} 個送閃亮金邊貼紙 ✨<br>總共蓋了 ${rw.stamps} 個・漏掉一天也不會歸零喔</p>
   <h3>🎀 貼紙冊</h3><div class="stk">${[...RW.stk,...RW.gold].map(([e,n])=>{const c=rw.stk[e]||0;return`<span class="${c?'on':''}${RW.gold.some(x=>x[0]==e)?' gold':''}"><b>${e}</b><small>${c?n+(c>1?' ×'+c:''):'？'}</small></span>`}).join('')}</div>`},
- dr(){const sec=(k,h,arr)=>`<h3>${h}</h3><div class="drg">`+arr.map((it,i)=>{const o=isOpen(it),on=rw.eq[k]==i;
-   return`<button class="dri${on?' on':''}"${o?'':' disabled'} data-k="${k}" data-i="${i}"><span>${it[0]||(k=='hw'?acc(lvOf(me.xp||0))||'—':'—')}</span><b>${it[1]}</b><small>${o?(on?'✔ 穿戴中':'點我換上'):'🔒 '+condTxt(it[2],it[3])}</small></button>`}).join('')+'</div>';
-  return`<div class="arena prev${rw.eq.bg?' bg'+rw.eq.bg:''}"><div class="pet">${me.av}${myAcc()?`<sup>${myAcc()}</sup>`:''}</div><div class="pal">${rw.eq.pal?RW.pal[rw.eq.pal][0]:''}</div><div class="jar">${RW.fx[rw.eq.fx][0]} ${RW.fx[rw.eq.fx][1]}</div></div>`+
-  sec('hw','🎀 頭飾・看累積吹多久',RW.hw)+sec('fx','🫧 吹氣特效・看一口氣最久吹幾秒',RW.fx)+sec('bg','🏠 背景・看收集幾隻精靈',RW.bg)+sec('pal','🐾 小跟班・看乖乖休息幾次',RW.pal)+
-  `<p class="rwc">目前：累積 ${fmt(rw.total)}・最穩一口氣 ${rw.maxHold.toFixed(1)} 秒・精靈 ${spiritCount()} 隻・休息 ${rw.rests} 次</p>`},
+ dr(){const lv=lvOf(me.xp||0),xp=me.xp||0;
+  const sec=(k,h,arr)=>`<h3>${h}</h3><div class="drg">`+arr.map((it,i)=>{const o=isOpen(it),on=rw.eq[k]==i;
+   return`<button class="dri${on?' on':''}"${o?'':' disabled'} data-k="${k}" data-i="${i}"><span>${it[0]||(k=='hw'?acc(lv)||'—':'—')}</span><b>${it[1]}</b><small>${o?(on?'✔ 戴著':'點我換'):'🔒 '+condTxt(it[2],it[3])}</small></button>`}).join('')+'</div>';
+  return`<div class="arena house${rw.eq.bg?' bg'+rw.eq.bg:''}"><div class="bub" id="bub"></div><div class="pet" id="hpet">${dress(me.av,myAcc())}</div><div class="pal">${rw.eq.pal?RW.pal[rw.eq.pal][0]:''}</div><div class="jar">${RW.fx[rw.eq.fx][0]} ${RW.fx[rw.eq.fx][1]}</div></div>
+  <div class="hname">${esc(me.n)} 的寵物・Lv.${lv}</div><div class="tb"><i style="width:${(xp%200)/2}%"></i></div><p class="rwc" style="margin-top:2px">再 ${200-xp%200} 💗 就長大一級・點寵物跟牠玩</p>
+  <div class="hstat"><span><b>${fmt(rw.total)}</b>累積吹長音</span><span><b>${rw.maxHold.toFixed(1)} 秒</b>最穩的一口氣</span><span><b>${spiritCount()} 隻</b>點心精靈</span><span><b>${Object.values(rw.stk).reduce((a,b)=>a+b,0)} 張</b>貼紙</span></div>`+
+  sec('hw','🎀 頭上戴什麼（收集到的都能換）',RW.hw)+sec('fx','🫧 吹氣特效・看一口氣最久吹幾秒',RW.fx)+sec('bg','🏠 房間背景・看收集幾隻精靈',RW.bg)+sec('pal','🐾 小跟班・看乖乖休息幾次',RW.pal)},
  cp(){const d=rw.total%RW.coupon;
   return`<p class="rwh">每累積<b>穩穩吹滿 ${RW.coupon/60} 分鐘</b>長音，就送你 1 張<b>兌換券</b> 🎟️<br>團練時把券給助教看，可以換貼紙或蓋榮譽章！</p><div class="cpn-next"><div><i style="width:${d/RW.coupon*100}%"></i></div>再吹 ${fmt(RW.coupon-d)} 就有下一張</div>`+
   (rw.cpn.length?rw.cpn.slice().reverse().map(c=>`<button class="cpl${c.red?' red':''}" data-n="${c.n}">🎟️ 第 ${c.n} 張・${dstr(c.at)}<small>${c.red?'✔ 已兌換':'還沒給助教看 →'}</small></button>`).join(''):'<p class="rwc">還沒有兌換券，加油～</p>')}};
@@ -563,13 +580,16 @@ function rwOpen(t){rwEnsure();rwTab=t||rwTab;document.querySelectorAll('#rwtabs 
  const B=$('rwbody');B.innerHTML=TABS[rwTab]();show('sRw');
  B.querySelectorAll('.spc.ok').forEach(b=>b.onclick=()=>{const e=b.dataset.e,s=RW.spirit[e];modal(`<div class="big">${e}</div><b>${s[0]}</b><p class="q">「${s[1]}」</p><p>已經陪你練了 <b style="display:inline;font-size:20px">${Math.round(rw.mon[e])}</b> 秒長音</p>`)});
  B.querySelectorAll('.dri').forEach(b=>b.onclick=()=>{rw.eq[b.dataset.k]=+b.dataset.i;rwSave();sc=scrollY;rwOpen();scrollTo(0,sc)});
+ const hp=$('hpet');if(hp)hp.onclick=()=>{hp.className='pet';void hp.offsetWidth;hp.className='pet yum';const b=$('bub');
+  b.textContent=pick(['今天也一起吹長音吧！','嘿嘿～我好看嗎？','肚子又餓了～🍓',`我們已經吹了 ${fmt(rw.total)} 了耶！`,rw.got?'今天的任務完成了，好棒！':`今天再吹 ${Math.max(1,Math.ceil(RW.daily-rw.today))} 秒就完成囉！`]);
+  b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),1800)};
  B.querySelectorAll('.cpl').forEach(b=>b.onclick=async()=>{await showCoupon(+b.dataset.n);rwOpen()})}
 let sc=0;
 document.querySelectorAll('#rwtabs button,#rwbar .rwbtn button').forEach(b=>b.onclick=()=>rwOpen(b.dataset.t));
-$('rwback').onclick=()=>levels();
+$('rwback').onclick=()=>levels();$('seepet').onclick=()=>rwOpen('dr');$('av').onclick=()=>{if(grp=='c')rwOpen('dr')};
 // 休息防頭暈：正常呼吸、放鬆，不是再多吸大氣
 function rest(){const sec=REST[me.ins][1],S=['🛋️ 寵物吃飽在打嗝，我們也休息一下～','🌿 平常那樣呼吸就好','🙆 肩膀聳起來……放下～','👐 甩甩手，準備好了嗎？'];
- return new Promise(res=>{const R=$('rest');R.style.display='flex';$('rpet').innerHTML=(me.av||'🐰')+(rw&&rw.eq.pal?`<span>${RW.pal[rw.eq.pal][0]}</span>`:'');$('rgo').hidden=true;$('rskip').hidden=false;
+ return new Promise(res=>{const R=$('rest');R.style.display='flex';$('rpet').innerHTML=dress(me.av||'🐰',myAcc())+(rw&&rw.eq.pal?`<span>${RW.pal[rw.eq.pal][0]}</span>`:'');$('rgo').hidden=true;$('rskip').hidden=false;
   let t=0,iv;const step=sec*1000/S.length;
   const end=ok=>{clearInterval(iv);R.style.display='none';if(ok&&rw){rw.rests++;rwSave();if(RW.pal.some(it=>it[2]&&isOpen(it)&&!rw.seen.includes(it[1])))setTimeout(()=>say('✨ 好像有新小跟班來陪你囉！'),150)}res()};
   const tick=()=>{if($('sPlay').hidden){end(false);return}
@@ -605,6 +625,7 @@ api=async q=>({ok:true});
  $('av').style.cursor='pointer';$('av').title='點我換寵物';$('av').onclick=()=>pickPet(false);
  const tip=document.createElement('p');tip.className='note2';tip.textContent='（點左上角的寵物可以換一隻）';$('lvs').before(tip);
  if(S.av)levels();else pickPet(true)})();
+
 
 
 
