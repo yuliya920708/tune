@@ -367,6 +367,7 @@ function show(id){['sCode','sCover','sPin','sLv','sRw','sPlay','sDone'].forEach(
 function pop(html,ms,cls){const p=$('pop');p.className='pop'+(cls?' '+cls:'');$('popc').innerHTML=html;p.style.display='flex';return new Promise(r=>setTimeout(()=>{p.style.display='none';r()},ms))}
 // ===== 後台
 const FIX='c',CK='tm-code'+(FIX?'-'+FIX:''),PBASE=FIX?'../piano/':'piano/';// FIX：這一頁只給哪一團（發布時填）
+if(new URLSearchParams(location.search).has('reset')){Object.keys(localStorage).filter(k=>k.startsWith('tm-')).forEach(k=>localStorage.removeItem(k));alert('這台裝置的遊戲紀錄已清除');location.replace(location.pathname)}/* ?reset=1：清掉這台裝置所有 tm- 紀錄 */
 let code=new URLSearchParams(location.search).get('code')||localStorage.getItem(CK)||'',grp=null,players=[],me=null,C=null;
 async function api(q,post){if(!API)return demo(q);
  const r=post?await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q)}):await fetch(API+'?'+new URLSearchParams(q));return r.json()}
@@ -423,7 +424,7 @@ function levels(){if(grp=='c')rwEnsure();const xp=me.xp||0;$('av').textContent=m
  if(grp!='c')L.forEach(l=>$('lvs').appendChild(lvCard(l)));
  else if(L.length){const M=stageMap(L);$('lvs').innerHTML=M.h+'<details class="free"><summary>🎮 自由玩（所有關卡）</summary><div id="freel"></div></details>';
   $('lvs').querySelectorAll('.tk').forEach(b=>b.onclick=()=>startTask(L,M.S[b.dataset.s].tk[b.dataset.t]));
-  const s3=M.S[2]&&M.S[2].open;L.filter(l=>s3||(l.k!='oct'&&l.k!='prac6')).forEach(l=>$('freel').appendChild(lvCard(l)))}
+  const s3=M.S[2]&&M.S[2].open;L.filter(l=>s3||(l.k!='oct'&&l.k!='pracl')).forEach(l=>$('freel').appendChild(lvCard(l)))}
  $('lvtip').innerHTML=grp=='c'?'':T[grp].tip(C.hold,C.boss);show('sLv');if(grp=='c'){rwBar();if(!localStorage.getItem('tm-onboard-c'))onbMaybe();else showPend()}}
 $('out').onclick=loadCover;
 // ===== 指法
@@ -682,7 +683,7 @@ function rest(sec0,first){const sec=sec0||REST[me.ins][1],S=[first||'🛋️ 休
 const PR={bpm:60,reps:10,need:3,greenNeed:2,brk:12};// brk：每個音 10 次吹完後休息幾秒// need：4 拍裡至少穩穩吹 3 秒才算一次；greenNeed：綠區 2 秒以上多一顆星
 let prOn=false,prTok=0,prOK=0,prPL=localStorage.getItem('tm-pl')=='1';// prPL：陪練（鋼琴陪吹，不看準不準）
 function micRMS(){if(!an)return 0;an.getFloatTimeDomainData(raw);let r=0;for(let i=0;i<4096;i++)r+=raw[i]*raw[i];return Math.sqrt(r/4096)}
-const prac=(ns,bt)=>({k:bt==4?'prac':'prac'+bt,pm:1,bt,ic:bt==4?'🎼':'⛰️',t:bt==4?'熱身　團練長音':'耐力　團練長音',d:`吹 ${bt} 拍、休息 4 拍，每個音 ${PR.reps} 次`,m:'s',boss:0,notes:ns.map(n=>[n,null])});
+const prac=(ns,bt)=>({k:bt==4?'prac':'pracl',pm:1,bt,ic:bt==4?'🎼':'⛰️',t:bt==4?'熱身　團練長音':'耐力　團練長音',d:`吹 ${bt} 拍、休息 4 拍，每個音 ${PR.reps} 次`,m:'s',boss:0,notes:ns.map(n=>[n,null])});
 ['FL','CL','TP','HN','TB'].forEach(k=>{const L=LV['c-'+k];if(L&&L[0]){const ns=L[0].notes.slice(0,5).map(x=>x[0]);L.unshift(prac(ns,4));L.push(prac(ns,6))}});
 function prTone(f,d,v){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}
@@ -722,7 +723,7 @@ async function prDone(R){prTok++;prOn=false;/* 先停掉這個音的計時，免
 const STAGES=[// tasks：[關卡 k, 要幾星或第幾個難度, 顯示文字, 1=可以開陪練]
  {ic:'🌱',t:'第一站　吹出好聲音',g:'先把 5 個音吹穩',tasks:[['prac',1,'團練長音（鋼琴陪你）',1],['five',0,'五音點心屋・普通']]},
  {ic:'👂',t:'第二站　自己聽高低',g:'不靠鋼琴，準心停綠色',tasks:[['prac',2,'團練長音（自己吹）拿 ★★',0],['five',1,'五音點心屋・挑戰']]},
- {ic:'⛰️',t:'第三站　吹更高、更久',g:'音更多、氣更長',tasks:[['oct',0,'八度糖果山・普通'],['prac6',1,'團練長音・吹 6 拍',0]]},
+ {ic:'⛰️',t:'第三站　吹更高、更久',g:'音更多、氣更長',tasks:[['oct',0,'八度糖果山・普通'],['pracl',1,'團練長音・吹 6 拍',0]]},
  {ic:'🎵',t:'第四站　吹曲子',g:'把長音用在演出曲子裡',soon:1}];
 // 之後可以加的基本功小遊戲（管樂五大基本功：呼吸、長音、圓滑線、音階、運舌）。做好後在這裡把 ready 改 1、接上關卡
 const EXT=[['🌊','漸強漸弱','p → f → p，看音量條'],['👅','吐音','跟著拍子吐清楚'],['〰️','圓滑線','兩個音連起來不斷']];
