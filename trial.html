@@ -188,7 +188,8 @@ body.c .arena.bg3{background:linear-gradient(180deg,rgba(255,200,48,.35),transpa
 /* 鋼琴來源標示 */
 .credit{text-align:center;font-size:11px;opacity:.55;margin:14px 0 0;font-weight:400}
 /* ===== 團練長音 */
-#prb{display:none}.prhow{text-align:left;margin:10px auto;display:inline-block}.prhow p{font-size:19px;margin:8px 0}.prhow b{display:inline;font-size:19px;color:#ff6fa8}.prhow .d{display:inline-block;width:18px;height:18px;border-radius:50%;background:#ff93bd;vertical-align:-2px;margin-right:6px}.prhow .d.r{background:#9ad4f5}
+#prb{display:none}#sPlay.pl .aim,#sPlay.pl .aiml{opacity:.2}body.c .md .plt b{color:#ff5c9a}
+.prhow{text-align:left;margin:10px auto;display:inline-block}.prhow p{font-size:19px;margin:8px 0}.prhow b{display:inline;font-size:19px;color:#ff6fa8}.prhow .d{display:inline-block;width:18px;height:18px;border-radius:50%;background:#ff93bd;vertical-align:-2px;margin-right:6px}.prhow .d.r{background:#9ad4f5}
 #sPlay.pr #prb{display:block}#sPlay.pr #ref,#sPlay.pr #skip{display:none}
 #prb{background:#fff;border:2px solid #F2DCE4;border-radius:18px;box-shadow:0 6px 18px rgba(180,110,140,.14);padding:8px 12px;margin-top:10px;color:#5a3a5c}
 .prtop{display:flex;align-items:center;gap:12px}.prbeat{display:flex;gap:7px}.prbeat i{width:20px;height:20px;border-radius:50%;background:#f3e6ec;transition:transform .08s}
@@ -225,7 +226,7 @@ body.c .pet:after{content:"";position:absolute;left:50%;bottom:-.035em;width:.8e
 body.c .pet.yum:after{opacity:.5}
 /* 頭飾＝右上角小貼紙（白底、微微歪） */
 .da.clip{background:#fff;border-radius:50%;padding:.1em;box-shadow:0 1px 4px rgba(150,80,110,.3);transform:translate(-50%,-50%) rotate(16deg)}
-</style></head><body><div class="wrap">
+</style></head><body class="c"><div class="wrap">
 
 <section id="sCode" hidden>
 <div class="title">走音怪獸大作戰<small>調音挑戰</small></div>
@@ -352,7 +353,8 @@ const lvOf=xp=>Math.floor(xp/200)+1;
 function show(id){['sCode','sCover','sPin','sLv','sRw','sPlay','sDone'].forEach(s=>$(s).hidden=s!=id);scrollTo(0,0)}
 function pop(html,ms,cls){const p=$('pop');p.className='pop'+(cls?' '+cls:'');$('popc').innerHTML=html;p.style.display='flex';return new Promise(r=>setTimeout(()=>{p.style.display='none';r()},ms))}
 // ===== 後台
-let code=new URLSearchParams(location.search).get('code')||localStorage.getItem('tm-code')||'',grp=null,players=[],me=null,C=null;
+const FIX='/*FIX*/'.startsWith('/*')?'':'/*FIX*/',CK='tm-code'+(FIX?'-'+FIX:''),PBASE=FIX?'../piano/':'piano/';// FIX：這一頁只給哪一團（發布時填）
+let code=new URLSearchParams(location.search).get('code')||localStorage.getItem(CK)||'',grp=null,players=[],me=null,C=null;
 async function api(q,post){if(!API)return demo(q);
  const r=post?await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q)}):await fetch(API+'?'+new URLSearchParams(q));return r.json()}
 function demo(q){const g=q.code.toLowerCase().startsWith('a')?'a':q.code.toLowerCase().startsWith('c')?'c':null;if(!g)return{ok:false,err:'code'};
@@ -368,16 +370,16 @@ let flushing=false;async function flush(){if(flushing)return;flushing=true;let Q
  if(!Q.length)$('sync').textContent='';flushing=false}
 // ===== 代號／封面
 $('cgo').onclick=async()=>{const c=$('code').value.trim();if(!c)return;$('cmsg').textContent='連線中…';
- try{const r=await api({a:'roster',code:c});if(!r.ok){$('cmsg').textContent='代號不對喔，再確認一下';return}code=c;localStorage.setItem('tm-code',c);cover(r)}catch(e){$('cmsg').textContent='連不上，請檢查網路'}};
-async function loadCover(){try{const r=await api({a:'roster',code});if(!r.ok){localStorage.removeItem('tm-code');code='';show('sCode');return}cover(r)}catch(e){if(players.length)show('sCover');else{$('cmsg').textContent='連不上，請檢查網路';show('sCode')}}}
-function cover(r){grp=r.g;localStorage.setItem('tm-code',code);C=CFG[grp];players=r.players;theme();$('ctitle').innerHTML=`${T[grp].title}<small>${C.t}　${T[grp].sub}</small>`;$('cpick').textContent=T[grp].pick;
+ try{const r=await api({a:'roster',code:c});if(!r.ok){$('cmsg').textContent='代號不對喔，再確認一下';return}if(FIX&&r.g!=FIX){$('cmsg').textContent='這個代號是另一團的遊戲，請用老師給的網址';return}code=c;localStorage.setItem(CK,c);cover(r)}catch(e){$('cmsg').textContent='連不上，請檢查網路'}};
+async function loadCover(){try{const r=await api({a:'roster',code});if(!r.ok||(FIX&&r.g!=FIX)){localStorage.removeItem(CK);code='';show('sCode');return}cover(r)}catch(e){if(players.length)show('sCover');else{$('cmsg').textContent='連不上，請檢查網路';show('sCode')}}}
+function cover(r){grp=r.g;localStorage.setItem(CK,code);C=CFG[grp];players=r.players;theme();$('ctitle').innerHTML=`${T[grp].title}<small>${C.t}　${T[grp].sub}</small>`;$('cpick').textContent=T[grp].pick;
  const L=grp=='c'?players.slice():players.slice().sort((a,b)=>(b.xp||0)-(a.xp||0));
  $('roster').innerHTML=L.map((p,i)=>{const xp=p.xp||0,rk=grp=='c'?'':xp>0?['🥇','🥈','🥉'][i]||'':'';return`<button class="card${grp!='c'&&i==0&&xp>0?' first':''}${p.pin?'':' new'}" data-id="${p.id}">${rk?`<span class="rk">${rk}</span>`:''}<span class="av">${p.av?dress(p.av,grp=='c'?wearOf(p):''):'❔'}</span><b>${esc(p.n)}</b><small>${INS[p.ins]?.n||''}</small><span class="lvl">${grp=='c'?(xp>0?'🌱 ':'🥚 ')+'Lv.'+lvOf(xp):'Lv.'+lvOf(xp)}</span><div class="xpb"><i style="width:${(xp%200)/2}%"></i></div></button>`}).join('');
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>pinStart(players.find(p=>p.id==b.dataset.id)));show('sCover');flush();onbMaybe()}
 function theme(){document.body.className=grp;$('ref').textContent=T[grp].ref;$('skip').textContent=T[grp].skip;$('again').textContent=T[grp].again;$('home').textContent=T[grp].home;document.title=T[grp].title}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $('reload').onclick=loadCover;
-$('chcode').onclick=()=>{localStorage.removeItem('tm-code');code='';$('code').value='';$('cmsg').textContent='';document.body.className='';show('sCode')};
+$('chcode').onclick=()=>{localStorage.removeItem(CK);code='';$('code').value='';$('cmsg').textContent='';document.body.className=FIX;show('sCode')};
 // ===== 圖案密碼
 let pk=null,pin='',pin1='',avSel='',pstep='';
 function pinStart(p){pk=p;pin='';pin1='';avSel=p.av||'';$('pmsg').textContent='';$('pwho').innerHTML=`<span>${p.av||'❔'}</span>${esc(p.n)}`;
@@ -406,7 +408,7 @@ function levels(){if(grp=='c')rwEnsure();const xp=me.xp||0;$('av').textContent=m
  const L=LV[grp+'-'+me.ins]||[];$('lvs').innerHTML='';
  if(!L.length)$('lvs').innerHTML=`<div class="lv"><div class="ic">🥁</div><div><b>你的關卡準備中</b><span>${esc(me.n)} 的節奏訓練關卡正在做，敬請期待！</span></div></div>`;
  L.forEach(l=>{const d=document.createElement('div');d.className='lv'+(l.boss&&l.m=='b'?' boss':'');d.innerHTML=`<div class="ic">${l.ic}</div><div><b>${l.t}</b><span>${l.d}</span><div class="md"></div></div>`;
-  const md=d.querySelector('.md');if(l.pm){const x=document.createElement('button');x.className='n';x.innerHTML=`開始 ▶ <em>${'★'.repeat(best(l.k,0))}</em>`;x.onclick=()=>startPractice(l);md.appendChild(x);$('lvs').appendChild(d);return}MODES.forEach((m,i)=>{const open=i==0||best(l.k,i-1)>0,st=best(l.k,i),x=document.createElement('button');x.className=m.k;x.disabled=!open;
+  const md=d.querySelector('.md');if(l.pm){const x=document.createElement('button');x.className='n';x.innerHTML=`開始 ▶ <em>${'★'.repeat(best(l.k,0))}</em>`;x.onclick=()=>startPractice(l);md.appendChild(x);const y=document.createElement('button');y.className='plt';const lab=()=>y.innerHTML=prPL?'🎹 陪練：<b>開</b>':'🎹 陪練：關';lab();y.onclick=()=>{prPL=!prPL;localStorage.setItem('tm-pl',prPL?'1':'0');lab()};md.appendChild(y);$('lvs').appendChild(d);return}MODES.forEach((m,i)=>{const open=i==0||best(l.k,i-1)>0,st=best(l.k,i),x=document.createElement('button');x.className=m.k;x.disabled=!open;
    x.innerHTML=open?`${T[grp].modes[i]} <em>${'★'.repeat(st)}</em>`:`${T[grp].modes[i]} 🔒`;x.onclick=()=>begin(l,i);md.appendChild(x)});$('lvs').appendChild(d)});
  $('lvtip').innerHTML=T[grp].tip(C.hold,C.boss);show('sLv');if(grp=='c'){rwBar();if(!localStorage.getItem('tm-onboard-c'))onbMaybe();else showPend()}}
 $('out').onclick=loadCover;
@@ -524,13 +526,13 @@ const PCENT={33:5.2,36:5.1,39:6.3,42:2.3,45:4.5,48:-2.1,51:2.8,54:.3,57:4.7,60:4
 const pSample=m=>Math.max(33,Math.min(84,33+3*Math.round((m-33)/3)));
 const pName=s=>['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'][s%12]+(Math.floor(s/12)-1);
 function pLoad(m){if(!ac)return Promise.resolve(null);const s=pSample(Math.round(m));
- if(!PBUF[s])PBUF[s]=fetch('piano/'+pName(s)+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete PBUF[s];return null});return PBUF[s]}
+ if(!PBUF[s])PBUF[s]=fetch(PBASE+pName(s)+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete PBUF[s];return null});return PBUF[s]}
 function synthTone(m,dur){const f=A4*2**((m-69)/12),t=ac.currentTime,o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();
  o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=Math.max(500,f*5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.08);g.gain.setValueAtTime(.3,t+dur-.2);g.gain.linearRampToValueAtTime(0,t+dur);
  o.connect(lp).connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05)}
-async function piano(m,dur){if(!ac)return;const s=pSample(Math.round(m)),buf=await pLoad(m);if(!buf){synthTone(m,dur);return}// 載不到就用原本的電子音
+async function piano(m,dur,vol){vol=vol||1;if(!ac)return;const s=pSample(Math.round(m)),buf=await pLoad(m);if(!buf){synthTone(m,dur);return}// 載不到就用原本的電子音
  const t=ac.currentTime,src=ac.createBufferSource(),g=ac.createGain();src.buffer=buf;src.playbackRate.value=2**((m-s)/12-(PCENT[s]||0)/1200)*A4/440;
- g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+dur-.3);g.gain.linearRampToValueAtTime(0,t+dur);src.connect(g).connect(ac.destination);src.start(t);src.stop(t+dur+.05)}
+ g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+dur-.3);g.gain.linearRampToValueAtTime(0,t+dur);src.connect(g).connect(ac.destination);src.start(t);src.stop(t+dur+.05)}
 $('ref').onclick=()=>{if(!ac||passed)return;ac.resume();piano(tgt,2);refUntil=performance.now()+2400};
 addEventListener('pagehide',()=>{if(grp=='c'&&rw)rwSave();if(!$('sPlay').hidden&&me&&(res.length||secBlow>3)){me.xp=(me.xp||0)+earned;earned=0;record('關掉網頁')}});
 // ===== 努力獎勵（C團）：只要有吹、有累積就拿得到，存在這台裝置（localStorage）
@@ -655,7 +657,8 @@ function rest(sec0,first){const sec=sec0||REST[me.ins][1],S=[first||'🛋️ 休
 
 // ===== 團練長音（C團）：♩=60，吹 4 拍、休息 4 拍，每個音 10 次，照指揮平常的練法
 const PR={bpm:60,reps:10,need:3,greenNeed:2,brk:12};// brk：每個音 10 次吹完後休息幾秒// need：4 拍裡至少穩穩吹 3 秒才算一次；greenNeed：綠區 2 秒以上多一顆星
-let prOn=false,prTok=0,prOK=0;
+let prOn=false,prTok=0,prOK=0,prPL=localStorage.getItem('tm-pl')=='1';// prPL：陪練（鋼琴陪吹，不看準不準）
+function micRMS(){if(!an)return 0;an.getFloatTimeDomainData(raw);let r=0;for(let i=0;i<4096;i++)r+=raw[i]*raw[i];return Math.sqrt(r/4096)}
 const prac=ns=>({k:'prac',pm:1,ic:'🎼',t:'每日　團練長音',d:`跟著拍子：吹 4 拍、休息 4 拍，每個音 ${PR.reps} 次`,m:'s',boss:0,notes:ns.map(n=>[n,null])});
 ['FL','CL','TP','HN','TB'].forEach(k=>{const L=LV['c-'+k];if(L&&L[0])L.unshift(prac(L[0].notes.slice(0,5).map(x=>x[0])))});
 function prTone(f,d,v){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
@@ -663,25 +666,28 @@ function prTone(f,d,v){if(!ac)return;const t=ac.currentTime,o=ac.createOscillato
 function prRef(){if(ac)piano(tgt,1.8)}
 function startPractice(L){lvl=L;mode=MODES[0];GREEN=C.g[0];$('zg').style.left=$('zg').style.right=(50-GREEN)+'%';
  const off=Math.floor(Math.random()*TREATS.length);list=L.notes.map((x,i)=>{const m=TREATS[(i+off)%TREATS.length];return{n:x[0],e:m[0],mn:m[1],boss:false}});
- idx=0;res=[];combo=0;earned=0;secPlay=0;secBlow=0;rwLv=0;rwRun=0;if(rw)rwPrep();$('sPlay').classList.add('pr');show('sPlay');initAudio().then(async ok=>{if(!ok)return;
- await modal(`<div class="big">🎼</div><b>團練長音</b><div class="prhow"><p><span class="d"></span><b>點點變粉紅</b>　吹 4 拍</p><p><span class="d r"></span><b>點點變藍色</b>　休息 4 拍</p><p>一個音吹 <b>10 次</b>，再換下一個音</p></div>`,'開始 ▶');if(!$('sPlay').hidden)prNote()})}
+ idx=0;res=[];combo=0;earned=0;secPlay=0;secBlow=0;rwLv=0;rwRun=0;if(rw)rwPrep();$('sPlay').classList.add('pr');$('sPlay').classList.toggle('pl',prPL);show('sPlay');initAudio().then(async ok=>{if(!ok)return;
+ await modal(`<div class="big">🎼</div><b>團練長音</b><div class="prhow"><p><span class="d"></span><b>點點變粉紅</b>　吹 4 拍</p><p><span class="d r"></span><b>點點變藍色</b>　休息 4 拍</p><p>一個音吹 <b>10 次</b>，再換下一個音</p>${prPL?'<p>🎹 鋼琴會陪你吹</p>':''}</div>`,'開始 ▶');if(!$('sPlay').hidden)prNote()})}
 async function prNote(){const tok=++prTok;prOn=true;prOK=0;await loadNote();passed=true;if(tok!=prTok||$('sPlay').hidden)return;
  $('prog').textContent=`團練長音　${idx+1} / ${list.length}`;
- const it=list[idx],R=[];let T0=performance.now(),lastB=-1,steady=0,green=0,lt=T0;
+ const it=list[idx],R=[];let T0=performance.now(),lastB=-1,steady=0,green=0,lt=T0,base=[];
  const reps=()=>$('prreps').innerHTML=Array.from({length:PR.reps},(_,i)=>`<span class="${i==R.length?'cur':''}">${R[i]==2?'🌟':R[i]==1?'⭐':R[i]===0?'·':i+1}</span>`).join('');
  reps();hpShow();
  const tick=()=>{if(tok!=prTok||$('sPlay').hidden){if(tok==prTok)prOn=false;return}requestAnimationFrame(tick);
   const now=performance.now(),gap=now-lt;lt=now;if(gap>500)T0+=gap;const dt=Math.min(.1,gap/1000);// 切到背景回來：拍子接著走，不跳過
   const b=Math.floor((now-T0)/(60000/PR.bpm)),k=b-4,rep=k<0?-1:Math.floor(k/8),w=k<0?b:k%8,blow=k>=0&&w<4;
   if(b!=lastB){lastB=b;
-   if(k>0&&w==4){const ok=steady>=PR.need,s=ok?(green>=PR.greenNeed?2:1):0;R.push(s);rwRun=0;
+   if(k>0&&w==4){const ok=steady>=PR.need,s=ok?(!prPL&&green>=PR.greenNeed?2:1):0;R.push(s);rwRun=0;
     if(ok){prOK++;earned+=Math.round((s==2?8:5)*mode.x);const p=$('pet');p.className='pet';void p.offsetWidth;p.className='pet yum';say(s==2?pick(['🌟 又穩又準！','✨ 剛剛好～']):pick(['😋 好吃！','💪 很穩喔！']));sfx('coin');hpShow()}
     else say(pick(['沒關係，下一次～','吸飽飽再來 🎈','寵物等你喔 🐾']));reps();steady=0;green=0}
    if(k>=PR.reps*8){prDone(R);return}
-   const first=k<0?b==0:(w==0||w==4);prTone(first?1500:1000,.04,blow?.05:.12);if(k<0&&b==0)prRef();
+   const first=k<0?b==0:(w==0||w==4);prTone(first?1500:1000,.04,blow?.05:.12);if(k<0&&b==0)prRef();if(prPL&&blow&&w==0)piano(tgt,4,.75);
    [...$('prbeat').children].forEach((d,i)=>d.className=i==w%4?'on'+(blow?' blow':''):'');
    $('prtxt').innerHTML=k<0?(b<2?'👂 聽':'😮 吸氣'):blow?`🎺 吹 <big>${w+1}</big><small>第 ${rep+1} 次</small>`:w==7?'😮 吸氣':`🌿 休息 <big>${w-3}</big>`}
-  if(!blow){hist=[];upd(null,0);$('st').textContent='';$('hint').textContent='';return}
+  if(!blow){hist=[];upd(null,0);$('st').textContent='';$('hint').textContent='';if(k<0&&b<2&&now-T0>300)base.push(micRMS());return}
+  if(prPL){/* 陪練：麥克風也聽得到鋼琴，所以不看音準；樂器貼著手機吹會比鋼琴大聲很多，用音量判斷有沒有在吹 */
+   const bs=base.length?base.slice().sort((a,b)=>a-b)[base.length>>1]:0,r=micRMS();upd(null,0);
+   if(r>Math.max(.012,bs*2.5)){steady+=dt;secBlow+=dt;if(rw)rwAdd(dt,it.e);$('st').textContent='🎹 很好，繼續吹';const p=$('pet');if(!p.classList.contains('yum'))p.className='pet eat'}else{rwRun=0;$('st').textContent='🎹 跟著鋼琴吹'}return}
   const m=detect();if(m==null){upd(null,0);$('st').textContent='🎺 吹！';return}
   const d=m-tgt,kk=Math.round(d/12),c=(d-12*kk)*100;secBlow+=dt;
   hist.push(c);if(hist.length>7)hist.shift();const med=hist.slice().sort((a,b)=>a-b)[hist.length>>1];if(hist.length<3)return;
@@ -717,6 +723,7 @@ api=async q=>({ok:true});
  $('av').style.cursor='pointer';$('av').title='點我換寵物';$('av').onclick=()=>pickPet(false);
  const tip=document.createElement('p');tip.className='note2';tip.textContent='（點左上角的寵物可以換一隻）';$('lvs').before(tip);
  if(S.av)levels();else pickPet(true)})();
+
 
 
 
