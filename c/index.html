@@ -725,7 +725,7 @@ function prRef(){if(ac)piano(tgt,1.8)}
 function startPractice(L,pl){if(pl!=null)prPL=pl;lvl={...L,k:L.k+(prPL?'p':''),base:L};mode=MODES[0];GREEN=C.g[0];$('zg').style.left=$('zg').style.right=(50-GREEN)+'%';
  const off=Math.floor(Math.random()*TREATS.length);list=L.notes.map((x,i)=>{const m=TREATS[(i+off)%TREATS.length];return{n:x[0],e:m[0],mn:m[1],boss:false}});
  idx=0;res=[];combo=0;earned=0;secPlay=0;secBlow=0;rwLv=0;rwRun=0;if(rw)rwPrep();$('sPlay').classList.add('pr');$('sPlay').classList.toggle('pl',prPL);show('sPlay');initAudio().then(async ok=>{if(!ok)return;
- await modal(`<div class="big">🎼</div><b>團練長音</b><div class="prhow"><p><span class="d"></span><b>點點變粉紅</b>　吹 ${lvl.bt} 拍</p><p><span class="d r"></span><b>點點變藍色</b>　休息 4 拍</p><p>一個音吹 <b>10 次</b>，再換下一個音</p>${prPL?'<p>🎹 鋼琴會陪你吹</p>':''}</div>`,'開始 ▶');if(!$('sPlay').hidden)prNote()})}
+ await modal(`<div class="big">🎼</div><b>團練長音</b><div class="prhow"><p><span class="d"></span><b>點點變粉紅</b>　吹 ${lvl.bt} 拍</p><p><span class="d r"></span><b>點點變藍色</b>　休息 4 拍</p><p>一個音吹 <b>${PR.reps} 次</b>，再換下一個音</p>${prPL?'<p>🎹 鋼琴會陪你吹</p>':''}</div>`,'開始 ▶');if(!$('sPlay').hidden)prNote()})}
 async function prNote(){const tok=++prTok;prOn=true;prOK=0;await loadNote();passed=true;if(tok!=prTok||$('sPlay').hidden)return;
  $('prog').textContent=`團練長音　${idx+1} / ${list.length}`;
  const it=list[idx],R=[];let T0=performance.now(),lastB=-1,steady=0,green=0,lt=T0,base=[];
@@ -752,7 +752,7 @@ async function prNote(){const tok=++prTok;prOn=true;prOK=0;await loadNote();pass
   prQ=0;secBlow+=dt;const j=judge(m);if(!j)return;const med=j.c,ok=!j.k&&Math.abs(med)<=50;
   upd(med,j.k,j.raw);nlog(it.n,dt,ok?dt:0);if(ok){steady+=dt;if(rw)rwAdd(dt,it.e);if(Math.abs(med)<=GREEN)green+=dt}else rwRun=0};
  hist=[];requestAnimationFrame(tick)}
-async function prDone(R){prTok++;prOn=false;/* 先停掉這個音的計時，免得休息時它繼續跑 */const ok=R.filter(r=>r>0).length,g=R.filter(r=>r==2).length,s=ok>=8?(g>=5?3:2):ok>=4?1:0;
+async function prDone(R){prTok++;prOn=false;/* 先停掉這個音的計時，免得休息時它繼續跑 */const ok=R.filter(r=>r>0).length,g=R.filter(r=>r==2).length,s=ok>=PR.reps*.8?(g>=PR.reps*.5?3:2):ok>=PR.reps*.4?1:0;/* 10 次：8 次以上兩星（🌟5 次三星）、4 次一星 */
  if(s)res.push({...list[idx],s,i:idx});idx++;if(idx<list.length){passed=true;await rest(PR.brk,`✅ 第 ${idx} 個音吹完了！`);if($('sPlay').hidden)return;prNote()}else{passed=true;tgt=null;finish()}}
 // ===== C團 學習路線圖：4 站 + 今天的練習 + 這週打卡（levels() 會呼叫）
 const STAGES=[// tasks：[關卡 k, 要幾星或第幾個難度, 顯示文字, 1=可以開陪練]
