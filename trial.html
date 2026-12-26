@@ -239,7 +239,7 @@ body.c .arena.bg3:before{background:radial-gradient(ellipse at 50% 20%,#fff8e0 0
 body.c .pet:after{content:"";position:absolute;left:50%;bottom:-.035em;width:.8em;height:.13em;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(150,80,110,.34),rgba(150,80,110,0) 70%);z-index:-1}
 body.c .pet.yum:after{opacity:.5}
 /* 頭飾＝右上角小貼紙（白底、微微歪） */
-.da.clip{background:#fff;border-radius:50%;padding:.1em;box-shadow:0 1px 4px rgba(150,80,110,.3);transform:translate(-50%,-50%) rotate(16deg)}
+.da.clip{filter:drop-shadow(0 1px 1px rgba(120,60,90,.25));transform:translate(-50%,-50%) rotate(16deg)}/* 去背：不要白底圓貼紙 */
 </style></head><body class="c"><div class="wrap">
 
 <section id="sCode" hidden>
@@ -598,7 +598,7 @@ const fmt=s=>s<60?Math.ceil(s)+' 秒':Math.floor(s/60)+' 分'+(Math.floor(s%60)?
 const rwKey=()=>`tm-rw-${code}-${me.id}`;
 const myAcc=()=>{if(grp!='c'||!rw)return acc(lvOf(me.xp||0));const h=RW.hw[rw.eq.hw]||RW.hw[0];return h[0]=='🚫'?'':h[0]||acc(lvOf(me.xp||0))};
 // 每隻寵物的頭頂／眼睛位置（以 emoji 大小為 1）：[頭頂 x, 頭頂 y, 眼睛 x, 眼睛 y, 飾品縮放]
-const PPOS={'🐰':[.5,.33,.5,.62,1],'🐱':[.5,.22,.5,.6,1],'🐶':[.5,.18,.5,.56,1],'🐹':[.5,.2,.5,.58,1],'🐼':[.5,.16,.5,.58,1],'🐨':[.5,.14,.5,.55,1],
+const PPOS={'🐰':[.5,.33,.5,.62,1],'🐱':[.5,.22,.5,.6,1],'🐶':[.5,.18,.5,.56,1],'🐹':[.5,.2,.5,.58,1],'🐼':[.5,.16,.5,.58,1],'🐨':[.5,.14,.5,.45,1],
  '🐧':[.56,.18,.4,.45,.8],'🦄':[.62,.14,.47,.45,.8],'🐥':[.5,.1,.5,.29,.6],'🐻':[.5,.16,.5,.55,1],'🦊':[.5,.2,.5,.55,1],'🐸':[.5,.19,.5,.22,1]};
 const FACE=['🕶️'];
 function dress(av,a){if(!a)return av;const p=PPOS[av]||[.5,.15,.5,.55,1],f=FACE.includes(a),s=f?.52*p[4]:.3,x=f?p[2]:Math.min(.8,p[0]+.26),y=f?p[3]:Math.max(.17,p[1]+.02);
@@ -805,6 +805,7 @@ PR.reps=5;PR.brk=6;for(const L of LV['c-CL']){if(L.pm)L.d=`吹 ${L.bt} 拍、休
  $('av').style.cursor='pointer';$('av').title='點我換寵物';$('av').onclick=()=>pickPet(false);
  const tip=document.createElement('p');tip.className='note2';tip.textContent='（點左上角的寵物可以換一隻）';$('lvs').before(tip);
  if(S.av)levels();else pickPet(true)})();
+
 
 
 
