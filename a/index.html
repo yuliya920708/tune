@@ -599,7 +599,7 @@ function rwPrep(){$('arena').className='arena'+(rw.eq.bg?' bg'+rw.eq.bg:'');$('p
  if(rw.days>=RW.rareDays&&Math.random()<.6){const c=list.filter(it=>!it.boss);if(c.length){const it=pick(c),r=pick(RW.rare);it.e=r[0];it.mn='✨ 隱藏版 '+r[1]}}}
 function jar(){$('jar').textContent=rw.got?'☀️ 今天完成 ✅':`☀️ ${Math.floor(rw.today)} / ${RW.daily}`}
 // 穩穩吹 1 秒＝1 顆音符泡泡
-function rwAdd(dt,e){rwDay();if(rw.today==0){rw.days++;rw.dates=(rw.dates||[]).filter(d=>d!=rw.day).concat(rw.day).slice(-60)}rw.today+=dt;rw.total+=dt;rwLv+=dt;rwRun+=dt;
+function rwAdd(dt,e,noRun){rwDay();if(rw.today==0){rw.days++;rw.dates=(rw.dates||[]).filter(d=>d!=rw.day).concat(rw.day).slice(-60)}rw.today+=dt;rw.total+=dt;rwLv+=dt;if(!noRun)rwRun+=dt;/* 陪練不算「最穩一口氣」 */
  const was=rw.mon[e]||0;rw.mon[e]=was+dt;
  if(was<RW.monSec&&rw.mon[e]>=RW.monSec&&RW.spirit[e]){rw.pend.push({k:'sp',e});say('✨ '+RW.spirit[e][0]+' 醒來了！')}
  if(rwRun>rw.maxHold)rw.maxHold=rwRun;
@@ -630,7 +630,7 @@ async function showPend(){if(pendBusy||!rw)return;pendBusy=true;
   else if(p.k=='cpn'){await modal(`<div class="big">🎟️</div><b>得到實體兌換券！</b><p>累積吹滿 ${p.n*RW.coupon/60} 分鐘長音了，好厲害！</p>`,'打開兌換券');await showCoupon(p.n)}
   else if(p.k=='it'){const it=ALLIT().find(x=>x[1]==p.it);await modal(`<div class="big">${it[0]}</div><b>解鎖新裝扮！</b><p class="nm2">${it[1]}</p><p class="rwc">到「🏠 寵物屋」換上它</p>`)}}
  pendBusy=false;if(!$('sLv').hidden)rwBar()}
-function rwBar(){const td=today(),st=[[rw.pd==td,'團練長音'],[rw.ld==td,'挑戰關卡'],[rw.got,`吹滿 ${RW.daily} 秒`]],wk=Math.min(5,weekDays()),lv=lvOf(me.xp||0),nx=TITLES.find(t=>t[0]>lv),xp=me.xp||0;
+function rwBar(){const td=today(),st=[[rw.pd==td,'團練長音'],[rw.ld==td,'過一關'],[rw.got,`吹滿 ${RW.daily} 秒`]],wk=Math.min(5,weekDays()),lv=lvOf(me.xp||0),nx=TITLES.find(t=>t[0]>lv),xp=me.xp||0;
  $('rwt').innerHTML=`<b class="rh">📣 今天的練習</b><div class="route">${st.map((x,i)=>`<span class="${x[0]?'ok':''}">${x[0]?'✅':'①②③'[i]} ${x[1]}</span>`).join('<i>→</i>')}</div>`+
   (rw.got?'':`<div class="tb"><i style="width:${Math.min(100,rw.today/RW.daily*100)}%"></i></div><small>今天 ${Math.floor(rw.today)} / ${RW.daily} 秒・滿了抽貼紙</small>`)+
   `<div class="wk">這週 ${Array.from({length:5},(_,i)=>`<span class="${i<wk?'on':''}">${i<wk?'💗':'○'}</span>`).join('')} ${wk} / 5 天</div>`+
@@ -711,11 +711,11 @@ async function prNote(){const tok=++prTok;prOn=true;prOK=0;await loadNote();pass
   if(!blow){hist=[];upd(null,0);$('st').textContent='';$('hint').textContent='';if(k<0&&b<2&&now-T0>300)base.push(micRMS());return}
   if(prPL){/* 陪練：麥克風也聽得到鋼琴，所以不看音準；樂器貼著手機吹會比鋼琴大聲很多，用音量判斷有沒有在吹 */
    const bs=base.length?base.slice().sort((a,b)=>a-b)[base.length>>1]:0,r=micRMS();upd(null,0);
-   if(r>Math.max(.012,bs*2.5)){steady+=dt;secBlow+=dt;if(rw)rwAdd(dt,it.e);$('st').textContent='🎹 很好，繼續吹';const p=$('pet');if(!p.classList.contains('yum'))p.className='pet eat'}else{rwRun=0;$('st').textContent='🎹 跟著鋼琴吹'}return}
+   if(r>Math.max(.012,bs*2.5)){steady+=dt;secBlow+=dt;if(rw)rwAdd(dt,it.e,1);$('st').textContent='🎹 很好，繼續吹';const p=$('pet');if(!p.classList.contains('yum'))p.className='pet eat'}else{rwRun=0;$('st').textContent='🎹 跟著鋼琴吹'}return}
   const m=detect();if(m==null){upd(null,0);$('st').textContent='🎺 吹！';return}
   const d=m-tgt,kk=Math.round(d/12),c=(d-12*kk)*100;secBlow+=dt;
   hist.push(c);if(hist.length>7)hist.shift();const med=hist.slice().sort((a,b)=>a-b)[hist.length>>1];if(hist.length<3)return;
-  upd(med,kk!=0);if(Math.abs(med)<=50){steady+=dt;rwRun+=0;if(rw)rwAdd(dt,it.e);if(Math.abs(med)<=GREEN)green+=dt}else rwRun=0};
+  upd(med,kk!=0);if(Math.abs(med)<=50){steady+=dt;if(rw)rwAdd(dt,it.e);if(Math.abs(med)<=GREEN)green+=dt}else rwRun=0};
  hist=[];requestAnimationFrame(tick)}
 async function prDone(R){prTok++;prOn=false;/* 先停掉這個音的計時，免得休息時它繼續跑 */const ok=R.filter(r=>r>0).length,g=R.filter(r=>r==2).length,s=ok>=8?(g>=5?3:2):ok>=4?1:0;
  if(s)res.push({...list[idx],s,i:idx});idx++;if(idx<list.length){passed=true;await rest(PR.brk,`✅ 第 ${idx} 個音吹完了！`);if($('sPlay').hidden)return;prNote()}else{passed=true;tgt=null;finish()}}
