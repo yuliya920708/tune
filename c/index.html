@@ -312,7 +312,7 @@ body.c .pet.yum:after{opacity:.5}
 const API='https://script.google.com/macros/s/AKfycbz2f_k0UZ-rZYVvLYqPYGz5trHazxT-gy5r8D5nB53zLpCTZtwSOkhLdResldSE2Xl38g/exec';
 // ===== 規則（使用者 12/26 定）：A團＝禹帆、定樺（8 秒、±12）；C團＝初學（4 秒、±20）。標準音一律 A＝442
 const A4=442,YEL=30;
-const CFG={a:{t:'A團',hold:8,boss:12,regen:.6,skip:40,g:[12,8,5]},c:{t:'C團',hold:4,boss:6,regen:.18,skip:30,g:[20,14,10]}};
+const CFG={a:{t:'A團',hold:8,boss:12,regen:.6,skip:40,g:[12,8,5]},c:{t:'C團',hold:4,boss:6,regen:.18,skip:30,g:[25,15,10]}};
 const MODES=[{k:'n',t:'普通',x:1},{k:'h',t:'困難',x:1.5},{k:'x',t:'地獄',x:2}];
 // 樂器：tr＝譜上的音比實際音高幾個半音（畫面顯示譜上的音，判斷用實際音）
 const INS={FL:{n:'長笛',tr:0},CL:{n:'單簧管',tr:-2},TP:{n:'小號',tr:-2},HN:{n:'法國號',tr:-7},TB:{n:'長號',tr:0},TU:{n:'低音號',tr:0}};
@@ -322,29 +322,29 @@ const oct=(ns)=>({k:'oct',ic:'🍭',t:'第 2 關　八度糖果山',d:'一個八
 const BS=['Bb1','C2','D2','Eb2','F2','G2','A2','Bb2'],GA={k:'bscale',ic:'🏟️',t:'第 1 關　訓練場',d:'降 B 大調音階・15 隻走音小怪',m:'s',boss:0,notes:UD(BS)};
 // 長音＝(Up)Lifted 分譜 2 拍以上、出現 3 次以上的音，依次數排
 const LV={
- 'c-FL':[five(['Bb4','C5','D5','Eb5','F5'])],
+ 'c-FL':[five(['Bb4','C5','D5','Eb5','F5']),oct(['Bb4','C5','D5','Eb5','F5','G5','A5','Bb5'])],
  'c-CL':[five(['C4','D4','E4','F4','G4']),oct(['C4','D4','E4','F4','G4','A4','B4','C5'])],
- 'c-TP':[five(['C4','D4','E4','F4','G4'])],
+ 'c-TP':[five(['C4','D4','E4','F4','G4']),oct(['C4','D4','E4','F4','G4','A4','B4','C5'])],
  'c-HN':[five(['F4','G4','A4','Bb4','C5']),oct(['F4','G4','A4','Bb4','C5','D5','E5','F5'])],
- 'c-TB':[five(['Bb2','C3','D3','Eb3','F3'])],
+ 'c-TB':[five(['Bb2','C3','D3','Eb3','F3']),oct(['Bb2','C3','D3','Eb3','F3','G3','A3','Bb3'])],
  'a-TU':[GA,{k:'song',ic:'🏰',t:'第 2 關　魔王城',d:'(Up)Lifted 的長音・最後有大魔王',m:'b',boss:1,notes:[['D2',[11,13,16,17,24,26]],['G2',[1,29,31,37,43,50]],['C2',[31,34,35,39,71,72]],['B1',[33,34,40,41,72]],['E2',[30,38,41,94]],['C#2',[35,83,85,87]],['F#2',[145,147,149,151]],['A1',[84,86,88]],['A2',[122,153,155]]]}],
  'a-TB-old':[GA,{k:'song',ic:'🏰',t:'第 2 關　魔王城',d:'(Up)Lifted 的長音・最後有大魔王',m:'b',boss:1,notes:[['D4',[23,24,25,29,33,36]],['B3',[1,29,30,31,34,37]],['C#4',[35,83,85,87,88]],['G3',[10,12,14,21,52,54]],['A3',[10,13,15,17,22,37]],['C4',[16,31,34,35,39,53]],['E4',[41,65,141,153,156]]]}]};
 // 指法（譜上的音）
-const VALVE={TP:{C4:'000',D4:'101',E4:'110',F4:'100',G4:'000'},HN:{F4:'100',G4:'000',A4:'110',Bb4:'100',C5:'000',D5:'100',E5:'000',F5:'100'},
+const VALVE={TP:{C4:'000',D4:'101',E4:'110',F4:'100',G4:'000',A4:'110',B4:'010',C5:'000'},HN:{F4:'100',G4:'000',A4:'110',Bb4:'100',C5:'000',D5:'100',E5:'000',F5:'100'},
  TU:{A1:'010',Bb1:'000',B1:'111',Eb2:'100',C2:'101','C#2':'011',D2:'110',E2:'010',F2:'000','F#2':'011',G2:'110',A2:'010',Bb2:'000',B2:'110',C3:'100',D3:'000',E3:'010','F#3':'011',G3:'110'}};
 const VTIP={TU:{Bb1:'低音，喉嚨打開、氣放慢',B1:'容易偏高，嘴唇放鬆',C2:'容易偏高，嘴唇放鬆','C#2':'容易偏高，嘴唇放鬆',A1:'最低音，喉嚨打開'}};
 /* 太高／太低／高八度／低八度時給小朋友的一句話（⚠️ 待各樂器老師確認，改字直接改這裡） */
 const TIP={FL:{hi:'氣慢一點、下巴放鬆',lo:'氣快一點、吹孔別蓋太多',oh:'氣太快了，慢一點',ol:'氣再快一點'},
- CL:{hi:'嘴巴別咬太緊',lo:'嘴角包好、氣吹飽',oh:'看一下手指和八度鍵',ol:'看一下手指和八度鍵'},
+ CL:{hi:'嘴巴別咬太緊',lo:'嘴角包好、氣吹飽',oh:'嘴唇別咬太緊、氣別太急',ol:'嘴角包好、氣吹飽'},
  TP:{hi:'嘴唇別擠太緊',lo:'嘴角撐住、氣快一點',oh:'嘴唇放鬆一點',ol:'嘴角撐住、氣快一點'},
  HN:{hi:'嘴唇別擠太緊',lo:'嘴角撐住、氣快一點',oh:'嘴唇放鬆一點',ol:'嘴角撐住、氣快一點'},
  TB:{hi:'管子往外拉一點',lo:'管子往內推一點',oh:'嘴唇放鬆一點',ol:'嘴角撐住、氣快一點'},
  TU:{hi:'嘴唇放鬆、氣慢一點',lo:'嘴角收一點、氣快一點',oh:'',ol:''}};
 const OCTFOLD={TU:1};/* 低音號：手機麥克風收不太到最低的基音，容易被聽成高八度，所以低音號的八度不算錯（照舊） */
-const TBP={Bb2:1,C3:6,D3:4,Eb3:3,F3:1,G2:4,A2:2,B2:7,E3:2,'F#3':5,G3:4,A3:2,B3:4,C4:3,'C#4':2,D4:1,E4:2};
+const TBP={Bb2:1,Bb3:1,C3:6,D3:4,Eb3:3,F3:1,G2:4,A2:2,B2:7,E3:2,'F#3':5,G3:4,A3:2,B3:4,C4:3,'C#4':2,D4:1,E4:2};
 const CLF={C4:['111000',0,1],D4:['110000',0,1],E4:['100000',0,1],F4:['000000',0,1],G4:['000000',0,0,'全部放開'],A4:['000000',0,0,'左食指：A 鍵'],B4:['111111',1,1,'小指：E／B 鍵'],C5:['111111',1,1,'小指：F／C 鍵']};
 // 長笛：大拇指、左 1 2 3、右 1 2 3、右小指（降E鍵）
-const FLF={Bb4:'11001001',C5:'01000001',D5:'10111110',Eb5:'10111111',F5:'11111001'};
+const FLF={Bb4:'11001001',C5:'01000001',D5:'10111110',Eb5:'10111111',F5:'11111001',G5:'11110001',A5:'11100001',Bb5:'11001001'};
 /* 五線譜：譜號＋記譜音的小圖，用 MuseScore 排版（檔案在 五線譜/，發布時放到 staff/）。g＝高音譜號 FL CL TP HN；f＝低音譜號 TB TU */
 const CLEF={FL:'g',CL:'g',TP:'g',HN:'g',TB:'f',TU:'f'};
 const staff=n=>`<img class="stf" src="${FIX?'../staff/':'staff/'}${CLEF[me.ins]||'g'}-${n.replace('#','s')}.svg" width="118" alt="${CLEF[me.ins]=='f'?'低音':'高音'}譜號 ${nameOf(n)}">`;
@@ -478,7 +478,7 @@ function upd(c,oct,raw){const k=me.ins,t=T[grp],tp=TIP[k]||TIP.TU;let st=t.idle,
  $('st').textContent=st;$('st').style.color=col;$('hint').textContent=hint;
  $('beam').classList.toggle('on',on);$('mon').classList.toggle('hit',on);hpShow();
  if(grp=='c'){const pt=$('pet');if(!pt.classList.contains('yum')&&!pt.classList.contains('dizzy'))pt.className='pet'+(on?' eat':'')}return on}
-function hpShow(){if(prOn){$('hp').style.width=prOK/PR.reps*100+'%';$('mon').style.fontSize=Math.round(86*(1-prOK/PR.reps*.75))+'px';return}const f=Math.min(1,held/goal);$('hp').style.width=(grp=='c'?f*100:100-f*100)+'%';if(grp=='c'){const b=list[idx]&&list[idx].boss?100:86;$('mon').style.fontSize=Math.round(b*(1-f*.75))+'px'}}
+function hpShow(){if(prOn){$('hp').style.width=prOK/RP()*100+'%';$('mon').style.fontSize=Math.round(86*(1-prOK/RP()*.75))+'px';return}const f=Math.min(1,held/goal);$('hp').style.width=(grp=='c'?f*100:100-f*100)+'%';if(grp=='c'){const b=list[idx]&&list[idx].boss?100:86;$('mon').style.fontSize=Math.round(b*(1-f*.75))+'px'}}
 function dmg(){const a=$('arena'),d=document.createElement('div');d.className='dmg';d.textContent=grp=='c'&&rw?pick(FX[rw.eq.fx]):T[grp].dmg();
  d.style.left=(40+Math.random()*20)+'%';d.style.top=(70+Math.random()*40)+'px';a.appendChild(d);setTimeout(()=>d.remove(),700)}
 function say(t){const s=$('say');s.textContent=t;s.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>s.classList.remove('on'),1200)}
@@ -503,6 +503,7 @@ async function finish(){passed=true;tgt=null;const before=lvOf(me.xp||0),done=re
  $('dl').innerHTML=list.map((it,i)=>{const r=res.find(x=>x.i==i);return`<li class="${r?'':'sk'}"><b>${it.e}</b>${lab(it.n)}<br><em>${r?'★'.repeat(r.s)+'<s>'+'★'.repeat(3-r.s)+'</s>':T[grp].skipped}</em></li>`}).join('');
  if(grp=='c'&&rw){if(lvl.pm)rw.pd=today();else if(all)rw.ld=today();rwSave();$('dg').innerHTML+=`<br><span style="font-size:17px">🎵 這次穩穩吹了 <b>${Math.round(rwLv)} 秒</b>｜☀️ 今天 ${Math.floor(rw.today)} / ${RW.daily} 秒</span>${rw.got?'<br><span style="font-size:17px;color:#2f9e5f">✅ 今天的練習完成了！可以跟爸爸媽媽說喔</span>':''}`;
   const pv=ratio(prevLog()),me2=!prPL||!lvl.pm?(secBlow>=10?rwLv/secBlow*100:null):null;if(pv!=null&&me2!=null&&me2>=pv+5)$('dg').innerHTML+='<br><span style="font-size:17px;color:#2f9e5f">🌱 比上次更穩了！</span>';
+  if(lvl.pm&&prPL)$('dg').innerHTML+='<br><span style="font-size:15px">💡 想解鎖愛心飛飛等吹氣特效嗎？下次試試看把「🎹 陪練」關掉，挑戰自己吹喔！</span>';
   if(lg().b>=1200)$('dg').innerHTML+='<br><span style="font-size:16px">😊 今天吹很多了，讓嘴巴休息，明天再來</span>'}
  show('sDone');if(first&&mi<2&&!lvl.pm)await pop(`<b>🔓 ${T[grp].modes[mi+1]}模式解鎖！</b><span>綠色範圍變成 ±${C.g[mi+1]}，${T[grp].cur} ×${MODES[mi+1].x}</span>`,2200);
  if(lvOf(me.xp)>before){sfx('lvup');await pop(`<b>${T[grp].lvup}</b><span>${grp=='c'?dress(me.av,myAcc())+(acc(lvOf(me.xp))?'<br>拿到新飾品 '+acc(lvOf(me.xp))+'<br><small style="font-size:15px;letter-spacing:0;display:inline">（到 🏠 寵物屋 可以換）</small>':'')+'<br>':''}${esc(me.n)} 升到 Lv.${lvOf(me.xp)}</span>`,2200)}
@@ -650,7 +651,7 @@ function modal(html,btn){return new Promise(r=>{const m=$('rwm');$('rwmc').inner
 function showCoupon(n){const c=rw.cpn.find(x=>x.n==n);if(!c)return Promise.resolve();return new Promise(r=>{const m=$('rwm');
  $('rwmc').innerHTML=`<div class="cpn"><div class="ch">🎟️ 長音小達人兌換券</div><div class="cb2"><span class="cpet">${me.av}</span><b>${esc(me.n)}</b><br><small>${INS[me.ins]?.n||''}・${C.t}</small>
   <p>累積穩穩吹滿 <b style="display:inline;font-size:20px">${c.min} 分鐘</b> 長音！</p><p>第 ${c.n} 張・${dstr(c.at,1)}</p><p class="ck">防偽 ${c.ck}</p>${c.red?`<div class="stamp">已兌換<br><small>${dstr(c.red)}</small></div>`:''}</div></div>
-  <p class="rwc">${c.red?'這張已經用過囉，留著當紀念 💕':'📸 截圖下來，團練時給助教看，可以換貼紙或蓋榮譽章'}</p>${c.red?'':'<button class="rwred">已給助教看過囉</button>'}<button class="rwok">關閉</button>`;
+  <p class="rwc">${c.red?'這張已經用過囉，留著當紀念 💕':'📸 截圖或存在手機裡，下次團練交給助教／老師核對，可以換貼紙或蓋榮譽章'}</p>${c.red?'':'<button class="rwred">已給助教看過囉</button>'}<button class="rwok">關閉</button>`;
  m.style.display='flex';const red=$('rwmc').querySelector('.rwred');
  if(red)red.onclick=()=>{if(!red.dataset.s){red.dataset.s=1;red.textContent='真的給助教看過了嗎？再按一次';return}c.red=Date.now();rwSave();m.style.display='none';r()};
  $('rwmc').querySelector('.rwok').onclick=()=>{m.style.display='none';r()}})}
@@ -697,7 +698,7 @@ const TABS={
   <h3>📈 穩定度（穩穩吹 ÷ 有吹）</h3><div class="hstat h4"><span><b>${P(ratio(t))}</b>今天</span><span><b>${P(ratio(pv))}</b>上次</span><span><b>${P(av)}</b>這週平均</span><span><b>${P(best)}</b>最好</span></div>
   <h3>🎵 最近 7 天</h3><p class="rwc pa">${ns.length?`比較穩：${good.map(lab).join('、')||'還在練'}<br>多練一下：${more.map(lab).join('、')||'沒有，很棒！'}`:'再多練幾次就看得出來'}</p>
   <h3>💬 可以這樣鼓勵</h3><p class="rwc pa">「我聽到你今天吹得比較久／比較穩了！」<br>誇努力和進步，不用比分數</p>
-  <p class="rwc pa">遊戲只聽音高和穩不穩，不等於整體演奏能力<br>一天 10～15 分鐘、中間休息就很好<br>頭暈、嘴巴痠就停下來休息，不要硬撐</p>`},
+  <p class="rwc pa">遊戲只聽音高和穩不穩，不等於整體演奏能力<br>一天 10～15 分鐘、中間休息就很好<br>頭暈、嘴巴痠就停下來休息，不要硬撐</p><p class="rwc pa">小提醒：星星瓶與練習紀錄會存在這台手機／平板裡，建議固定使用同一台裝置練習，紀錄才不會分散喔！</p>`},
  cp(){const d=rw.total%RW.coupon;
   return`<p class="rwh">每累積<b>穩穩吹滿 ${RW.coupon/60} 分鐘</b>長音，就送你 1 張<b>兌換券</b> 🎟️<br>團練時把券給助教看，可以換貼紙或蓋榮譽章！</p><div class="cpn-next">${cpnToday()?'今天拿到 1 張了 🎉<br>明天再來（一天最多 1 張）':`<div><i style="width:${d/RW.coupon*100}%"></i></div>再吹 ${fmt(RW.coupon-d)} 就有下一張`}</div>`+
   (rw.cpn.length?rw.cpn.slice().reverse().map(c=>`<button class="cpl${c.red?' red':''}" data-n="${c.n}">🎟️ 第 ${c.n} 張・${dstr(c.at)}<small>${c.red?'✔ 已兌換':'還沒給助教看 →'}</small></button>`).join(''):'<p class="rwc">還沒有兌換券，加油～</p>')}};
@@ -724,10 +725,11 @@ function rest(sec0,first){const sec=sec0||REST[me.ins][1],S=[first||'🛋️ 休
   iv=setInterval(tick,100);tick();$('rgo').onclick=()=>end(true);$('rskip').onclick=()=>end(false)})}
 
 // ===== 團練長音（C團）：♩=60，吹 4 拍、休息 4 拍，每個音 10 次，照指揮平常的練法
+const RP=()=>(lvl&&lvl.reps)||PR.reps;/* 每關次數：熱身 prac 5 次、耐力 pracl 10 次 */
 const PR={bpm:60,reps:10,need:3,greenNeed:2,brk:12};// brk：每個音 10 次吹完後休息幾秒// need：4 拍裡至少穩穩吹 3 秒才算一次；greenNeed：綠區 2 秒以上多一顆星
 let prQ=0,prOn=false,prTok=0,prOK=0,prPL=localStorage.getItem('tm-pl')=='1';// prPL：陪練（鋼琴陪吹，只擋明顯錯的音）
 function micRMS(){if(!an)return 0;an.getFloatTimeDomainData(raw);let r=0;for(let i=0;i<4096;i++)r+=raw[i]*raw[i];return Math.sqrt(r/4096)}
-const prac=(ns,bt)=>({k:bt==4?'prac':'pracl',pm:1,bt,ic:bt==4?'🎼':'⛰️',t:bt==4?'熱身　團練長音':'耐力　團練長音',d:`吹 ${bt} 拍、休息 4 拍，每個音 ${PR.reps} 次`,m:'s',boss:0,notes:ns.map(n=>[n,null])});
+const prac=(ns,bt)=>({k:bt==4?'prac':'pracl',pm:1,bt,reps:bt==4?5:10,ic:bt==4?'🎼':'⛰️',t:bt==4?'熱身　團練長音':'耐力　團練長音',d:`吹 ${bt} 拍、休息 4 拍，每個音 ${bt==4?5:10} 次`,m:'s',boss:0,notes:ns.map(n=>[n,null])});
 ['FL','CL','TP','HN','TB'].forEach(k=>{const L=LV['c-'+k];if(L&&L[0]){const ns=L[0].notes.slice(0,5).map(x=>x[0]);L.unshift(prac(ns,4));L.push(prac(ns,6))}});
 function prTone(f,d,v){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}
@@ -735,11 +737,11 @@ function prRef(){if(ac)piano(tgt,1.8)}
 function startPractice(L,pl){if(pl!=null)prPL=pl;lvl={...L,k:L.k+(prPL?'p':''),base:L};mode=MODES[0];GREEN=C.g[0];$('zg').style.left=$('zg').style.right=(50-GREEN)+'%';
  const off=Math.floor(Math.random()*TREATS.length);list=L.notes.map((x,i)=>{const m=TREATS[(i+off)%TREATS.length];return{n:x[0],e:m[0],mn:m[1],boss:false}});
  idx=0;res=[];combo=0;earned=0;secPlay=0;secBlow=0;rwLv=0;rwRun=0;if(rw)rwPrep();$('sPlay').classList.add('pr');$('sPlay').classList.toggle('pl',prPL);show('sPlay');initAudio().then(async ok=>{if(!ok)return;
- await modal(`<div class="big">🎼</div><b>團練長音</b><div class="prhow"><p><span class="d"></span><b>點點變粉紅</b>　吹 ${lvl.bt} 拍</p><p><span class="d r"></span><b>點點變藍色</b>　休息 4 拍</p><p>一個音吹 <b>${PR.reps} 次</b>，再換下一個音</p>${prPL?'<p>🎹 鋼琴會陪你吹</p>':''}</div>`,'開始 ▶');if(!$('sPlay').hidden)prNote()})}
+ await modal(`<div class="big">🎼</div><b>團練長音</b><div class="prhow"><p><span class="d"></span><b>點點變粉紅</b>　吹 ${lvl.bt} 拍</p><p><span class="d r"></span><b>點點變藍色</b>　休息 4 拍</p><p>一個音吹 <b>${RP()} 次</b>，再換下一個音</p>${prPL?'<p>🎹 鋼琴會陪你吹</p>':''}</div>`,'開始 ▶');if(!$('sPlay').hidden)prNote()})}
 async function prNote(){const tok=++prTok;prOn=true;prOK=0;await loadNote();passed=true;if(tok!=prTok||$('sPlay').hidden)return;
  $('prog').textContent=`團練長音　${idx+1} / ${list.length}`;
  const it=list[idx],R=[];let T0=performance.now(),lastB=-1,steady=0,green=0,lt=T0,base=[];
- const reps=()=>$('prreps').innerHTML=Array.from({length:PR.reps},(_,i)=>`<span class="${i==R.length?'cur':''}">${R[i]==2?'🌟':R[i]==1?'⭐':R[i]===0?'·':i+1}</span>`).join('');
+ const reps=()=>$('prreps').innerHTML=Array.from({length:RP()},(_,i)=>`<span class="${i==R.length?'cur':''}">${R[i]==2?'🌟':R[i]==1?'⭐':R[i]===0?'·':i+1}</span>`).join('');
  reps();hpShow();const bt=lvl.bt||4,cyc=bt+4;$('prbeat').innerHTML='<i></i>'.repeat(Math.max(bt,4));
  const tick=()=>{if(tok!=prTok||$('sPlay').hidden){if(tok==prTok)prOn=false;return}requestAnimationFrame(tick);
   const now=performance.now(),gap=now-lt;lt=now;if(gap>500)T0+=gap;const dt=Math.min(.1,gap/1000);// 切到背景回來：拍子接著走，不跳過
@@ -748,10 +750,10 @@ async function prNote(){const tok=++prTok;prOn=true;prOK=0;await loadNote();pass
    if(k>0&&w==bt){const ok=steady>=bt-1,s=ok?(!prPL&&green>=PR.greenNeed?2:1):0;R.push(s);rwRun=0;
     if(ok){prOK++;earned+=Math.round((s==2?8:5)*mode.x);const p=$('pet');p.className='pet';void p.offsetWidth;p.className='pet yum';say(s==2?pick(['🌟 又穩又準！','✨ 剛剛好～']):pick(['😋 好吃！','💪 很穩喔！']));sfx('coin');hpShow()}
     else say(pick(['沒關係，下一次～','吸飽飽再來 🎈','寵物等你喔 🐾']));reps();steady=0;green=0}
-   if(k>=PR.reps*cyc){prDone(R);return}
+   if(k>=RP()*cyc){prDone(R);return}
    const first=k<0?b==0:(w==0||w==bt);prTone(first?1500:1000,.04,blow?.05:.12);if(k<0&&b==0)prRef();if(prPL&&blow&&w==0)piano(tgt,bt,.75);
    [...$('prbeat').children].forEach((d,i)=>d.className=i==(k<0?b:blow?w:w-bt)?'on'+(blow?' blow':''):'');
-   $('prtxt').innerHTML=k<0?(b<2?'👂 聽':'😮 吸氣'):blow?`🎺 吹 <big>${w+1}</big><small>第 ${rep+1} 次</small>`:w==cyc-1?'😮 吸氣':`🌿 休息 <big>${w-bt+1}</big>`}
+   $('prtxt').innerHTML=k<0?(b<2?'👂 聽':'😮 吸氣'):blow?`🎺 吹 <big>${w+1}</big><small>第 ${rep+1} 次${w==bt-1?'・輕輕收尾':''}</small>`:w==cyc-1?'😮 吸氣':`🌿 休息 <big>${w-bt+1}</big>`}
   if(!blow){hist=[];upd(null,0);$('st').textContent='';$('hint').textContent='';if(k<0&&b<2&&now-T0>300)base.push(micRMS());return}
   if(prPL){/* 陪練：麥克風也聽得到鋼琴。用音量判斷有沒有在吹（樂器貼著手機比鋼琴大聲很多），再擋掉明顯不是這個音的（差 70 音分以上；八度不管、準不準不管） */
    const bs=base.length?base.slice().sort((a,b)=>a-b)[base.length>>1]:0,r=micRMS();upd(null,0);
@@ -762,7 +764,7 @@ async function prNote(){const tok=++prTok;prOn=true;prOK=0;await loadNote();pass
   prQ=0;secBlow+=dt;const j=judge(m);if(!j)return;const med=j.c,ok=!j.k&&Math.abs(med)<=50;
   upd(med,j.k,j.raw);nlog(it.n,dt,ok?dt:0);if(ok){steady+=dt;if(rw)rwAdd(dt,it.e);if(Math.abs(med)<=GREEN)green+=dt}else rwRun=0};
  hist=[];requestAnimationFrame(tick)}
-async function prDone(R){prTok++;prOn=false;/* 先停掉這個音的計時，免得休息時它繼續跑 */const ok=R.filter(r=>r>0).length,g=R.filter(r=>r==2).length,s=ok>=PR.reps*.8?(g>=PR.reps*.5?3:2):ok>=PR.reps*.4?1:0;/* 10 次：8 次以上兩星（🌟5 次三星）、4 次一星 */
+async function prDone(R){prTok++;prOn=false;/* 先停掉這個音的計時，免得休息時它繼續跑 */const ok=R.filter(r=>r>0).length,g=R.filter(r=>r==2).length,s=ok>=RP()*.8?(g>=RP()*.5?3:2):ok>=RP()*.4?1:0;/* 10 次：8 次以上兩星（🌟5 次三星）、4 次一星 */
  if(s)res.push({...list[idx],s,i:idx});idx++;if(idx<list.length){passed=true;await rest(PR.brk,`✅ 第 ${idx} 個音吹完了！`);if($('sPlay').hidden)return;prNote()}else{passed=true;tgt=null;finish()}}
 // ===== C團 學習路線圖：4 站 + 今天的練習 + 這週打卡（levels() 會呼叫）
 const STAGES=[// tasks：[關卡 k, 要幾星或第幾個難度, 顯示文字, 1=可以開陪練]
